@@ -1,0 +1,95 @@
+/*
+ * A popup window: one flat SVG plus transparent hit areas over it.
+ *
+ * Width scales with the surface and the height follows from the artwork's aspect
+ * ratio (set inline from the popup definition), so the percentage-positioned hit
+ * areas stay aligned at every size.
+ */
+.popup {
+  position: absolute;
+  width: clamp(300px, 34%, 560px);
+  /* Sits above the icon grid, whose dragged cell uses z-index 5. */
+  z-index: 10;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+}
+
+.popup__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The picture is inert; only the overlays take pointer events. */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* left/width come from the chrome definition — see Popup.tsx. */
+.popup__titlebar {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup__titlebar:active {
+  cursor: grabbing;
+}
+
+/* Invisible by design — the button faces are painted into the SVG. */
+.popup__button {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* These have no affordance of their own, so focus needs to be obvious. */
+.popup__button:focus-visible {
+  outline: 2px solid var(--taskbar-bg);
+  outline-offset: 1px;
+}
+
+/*
+ * A window that has never been dragged is centred by CSS, plus its cascade
+ * offset. That keeps the responsive width above as the single source of truth —
+ * the JS never has to recompute the clamp to work out where "centred" is.
+ */
+.popup--centred {
+  left: 50%;
+  top: 50%;
+  transform: translate(
+    calc(-50% + var(--popup-dx, 0px)),
+    calc(-50% + var(--popup-dy, 0px))
+  );
+}
+
+/* Positioned from its own corner offsets rather than the centre; the cascade
+   still applies so two placed windows don't land exactly on each other. */
+.popup--placed {
+  transform: translate(var(--popup-dx, 0px), var(--popup-dy, 0px));
+}
+
+/* ===================================================================== */
+/* Mobile                                                                */
+/* ===================================================================== */
+
+.desktop--mobile .popup {
+  width: min(92%, 420px);
+}
+
+/*
+ * The button faces are only ~4.84% of the window — about 20px at mobile size —
+ * well under a usable touch target. A pseudo-element grows the hit area around
+ * the same centre, leaving the button box itself exactly on the artwork.
+ *
+ * Vertical growth is free, so it reaches 44px. Horizontal growth is not: the two
+ * buttons sit only ~5px apart at this size, so widening further would make the
+ * close target swallow minimize. They stop where they meet.
+ */
+.desktop--mobile .popup__button::after {
+  content: '';
+  position: absolute;
+  inset: -12px -2px;
+}

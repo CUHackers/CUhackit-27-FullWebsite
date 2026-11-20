@@ -1,0 +1,83 @@
+:root {
+  --bg: #1c1a2f;
+  --surface: #161b22;
+  --ink: #f0f6fc;
+  --muted: #9198a1;
+  --accent: #58a6ff;
+  --border: rgba(240, 246, 252, 0.12);
+
+  /* Taskbar is light, so it carries its own ink and border tokens — the
+     default near-white --ink only reaches 1.9:1 against it. */
+  --taskbar-bg: #6ac9cd;
+  --taskbar-ink: #1c1a2f;
+  --taskbar-border: rgba(0, 0, 0, 0.18);
+
+  /* Chrome heights used to size the locked viewport shell. The taskbar must
+     clear its 40px tray icons plus button padding and border. */
+  --taskbar-h: 64px;
+  --mobile-bar-h: 56px;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * Locked viewport.
+ *
+ * The app simulates a desktop, so the page itself must never scroll, bounce,
+ * or pull-to-refresh. `position: fixed` on the body is what actually stops
+ * iOS Safari rubber-banding; `overflow: hidden` alone does not.
+ */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/*
+ * Escape hatch: the page never scrolls, but a pane *inside* it (a window body,
+ * a file list) can. `overscroll-behavior: contain` keeps that scroll from
+ * chaining back out to the shell once the pane hits its end.
+ */
+.scrollable {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}

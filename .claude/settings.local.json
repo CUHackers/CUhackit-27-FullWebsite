@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"/c/Users/stins/Desktop/CUhackit Website/CUhackit-2027\" && echo \"=====index.css=====\" && cat src/index.css && echo \"=====HomePage.tsx=====\" && head -60 src/pages/HomePage.tsx && echo \"=====HomePage.css \\(head\\)=====\" && head -60 src/pages/HomePage.css)"
+    ]
+  }
+}

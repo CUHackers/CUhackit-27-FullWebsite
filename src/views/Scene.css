@@ -1,0 +1,274 @@
+.desktop {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Wallpaper area. `min-height: 0` lets this shrink instead of pushing the
+   taskbar off the locked viewport.
+ *
+ * The wallpaper is pre-cropped to 5054x3092 (the cyan bar and white bar are
+ * gone from the file itself). The flat colour behind it is the image's own
+ * field colour, so whichever axis goes unfilled blends invisibly. */
+.desktop__surface {
+  position: relative; /* containing block for popup windows */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 24px;
+  background: var(--bg) url('/wallpaper.webp') center / 75% auto no-repeat;
+}
+
+/*
+ * Uniform desktop grid: every track is a real, droppable cell.
+ *
+ * Height sets the cell size so that five rows always fit — the right-hand stack
+ * is four deep plus a bottom row, and fewer than five would collide. Columns
+ * then `auto-fill` from that size, so a wide window gets more drop targets and
+ * a narrow one gets fewer, instead of one wide dead strip down the middle.
+ *
+ * Tracks are `minmax(cell, 1fr)` so leftover space is shared out evenly across
+ * every column rather than pooling in a single unusable gap.
+ */
+.desktop__icons {
+  --gap: 8px;
+  --pad: 24px;
+  --cell: min(176px, (100dvh - var(--taskbar-h) - var(--pad) * 2 - var(--gap) * 4) / 5);
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cell), 1fr));
+  grid-template-rows: repeat(auto-fill, minmax(var(--cell), 1fr));
+  gap: var(--gap);
+  height: 100%;
+  list-style: none;
+}
+
+/* Cell-sized and centred in its track, so the slack a flexible track absorbs
+   stays evenly split around the icon instead of becoming unreachable space. */
+.desktop__cell {
+  width: var(--cell);
+  height: var(--cell);
+  justify-self: center;
+  align-self: center;
+}
+
+/* Bottom edge of the stretched last row. */
+.desktop__cell--bottom {
+  align-self: end;
+}
+
+.desktop__cell--dragging {
+  pointer-events: none;
+}
+
+/* Fills its cell, so the glyph can size as a fraction of it. `overflow: hidden`
+   crops any per-icon scale-up at the cell edge rather than letting it spill
+   over neighbouring icons. */
+.desktop__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  cursor: grab;
+  /* Let the pointer handlers own the gesture instead of the browser scrolling
+     or long-press-selecting. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Suppress the grey tap flash so the halo is the only press feedback. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desktop__icon:active {
+  cursor: grabbing;
+}
+
+/* A glow alone is not a sufficient focus indicator, so keyboard focus keeps a
+   real ring on top of the halo. */
+.desktop__icon:focus-visible {
+  outline: 2px solid var(--taskbar-bg);
+  outline-offset: -2px;
+}
+
+/* Square because every icon's viewBox is normalised to a square around its
+   artwork — no per-icon sizing needed. 72.73% of a 176px cell is 128px, and it
+   tracks the cell down on shorter windows. */
+.desktop__icon-glyph {
+  width: 72.73%;
+  height: 72.73%;
+  display: block;
+  transition: filter 160ms ease;
+}
+
+/*
+ * Halo. `drop-shadow` traces the artwork's own silhouette rather than its
+ * bounding box, so the glow hugs the icon instead of lighting up a square. Two
+ * stacked passes give a tight white core and a wider cyan bloom.
+ *
+ * `:active` is what carries this on touch, where there is no hover state — a
+ * tap lights the icon for as long as the finger is down.
+ *
+ * Kept narrow on purpose: the cell clips at its edge (see overflow above), and
+ * a scaled-up icon has only ~9px of margin left to glow into.
+ */
+.desktop__icon:hover .desktop__icon-glyph,
+.desktop__icon:active .desktop__icon-glyph,
+.desktop__icon:focus-visible .desktop__icon-glyph {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5))
+    drop-shadow(0 0 7px rgba(106, 201, 205, 0.55));
+}
+
+.desktop__taskbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--taskbar-h) + env(safe-area-inset-bottom));
+  padding: 0 16px env(safe-area-inset-bottom);
+  border-top: 1px solid var(--taskbar-border);
+  background: var(--taskbar-bg);
+  color: var(--taskbar-ink);
+}
+
+.desktop__tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Sets the pinned apps apart from the power button. */
+.desktop__tray--apps {
+  margin-left: 24px;
+}
+
+.desktop__tray-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Dark translucent, not the default white — a white wash is invisible on the
+   light taskbar. */
+.desktop__tray-button:hover,
+.desktop__tray-button:focus-visible {
+  border-color: var(--taskbar-border);
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.desktop__tray-button img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+/* Bare readout at the far right of the taskbar. VT323 is a pixel font, so it
+   needs a larger size than the UI font to read at the same optical weight. */
+.desktop__date {
+  margin-left: 4px;
+  padding: 4px 8px;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  color: var(--taskbar-ink);
+  background: transparent;
+  border: none;
+  white-space: nowrap;
+}
+
+/* ===================================================================== */
+/* Mobile                                                                */
+/*                                                                       */
+/* Same 6x5 arrangement and same taskbar order — only the chrome shrinks, */
+/* so an icon keeps its relative position across form factors.           */
+/* ===================================================================== */
+
+.desktop--mobile {
+  --taskbar-h: 52px;
+}
+
+/* `contain` instead of a width percentage: on a narrow portrait viewport the
+   whole wallpaper stays visible and scales with the window rather than being
+   cropped to a sliver of its middle. */
+.desktop--mobile .desktop__surface {
+  padding: 12px;
+  background-size: contain;
+}
+
+/*
+ * Mobile is the desktop grid with the empty spacer column dropped: 5x5 instead
+ * of 6x5, so every icon keeps its relative place while the cells get bigger.
+ *
+ * The cell takes whichever axis is tighter, so all ten icons stay on screen in
+ * portrait and landscape without the locked viewport clipping any of them.
+ * Constants: pad*2 = 24px, 4 gaps = 24px on both axes.
+ */
+.desktop--mobile .desktop__icons {
+  --gap: 6px;
+  --pad: 12px;
+  --cell: min(
+    176px,
+    (100vw - 24px - 24px) / 5,
+    (100dvh - var(--taskbar-h) - 24px - 24px) / 5
+  );
+
+  grid-template-columns: repeat(5, var(--cell));
+  /* Mirrors desktop: four fixed rows, then a stretching last row so FAQ and
+     Trash sit against the bottom edge rather than floating mid-screen. */
+  grid-template-rows: repeat(4, var(--cell)) minmax(var(--cell), 1fr);
+  justify-content: center;
+  align-content: start;
+}
+
+/* Read-only on touch: no drag, so the cursor and gesture handling revert to
+   ordinary tappable buttons. */
+.desktop--mobile .desktop__icon {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.desktop--mobile .desktop__icon:active {
+  cursor: pointer;
+}
+
+.desktop--mobile .desktop__taskbar {
+  padding: 0 8px env(safe-area-inset-bottom);
+}
+
+.desktop--mobile .desktop__tray {
+  gap: 2px;
+}
+
+.desktop--mobile .desktop__tray--apps {
+  margin-left: 10px;
+}
+
+.desktop--mobile .desktop__tray-button {
+  padding: 2px;
+}
+
+.desktop--mobile .desktop__tray-button img {
+  width: clamp(20px, 6.2vw, 26px);
+  height: clamp(20px, 6.2vw, 26px);
+}
+
+.desktop--mobile .desktop__date {
+  margin-left: 2px;
+  padding: 2px 6px;
+  font-size: clamp(14px, 4.6vw, 19px);
+  letter-spacing: 0;
+}
