@@ -28,6 +28,28 @@ export type PopupChrome = {
     close: Box;
 };
 
+/**
+ * Geometry for a popup whose artwork is a *template* rather than a finished
+ * picture: the SVG leaves bands blank and this says where the live content goes.
+ *
+ * Same idea as PopupChrome — percentages of the viewBox, measured off the
+ * rendered artwork — except these overlays are opaque and carry content instead
+ * of being transparent hit areas.
+ */
+export type PopupCarousel = {
+    /** Band above the portrait. */
+    name: Box;
+    /** Band below the portrait, between the two arrows. */
+    title: Box;
+    /**
+     * The portrait sits here. The artwork paints an *opaque* checkerboard in
+     * this box, so the image has to cover it exactly — a gap shows as checks.
+     */
+    photo: Box;
+    prev: Box;
+    next: Box;
+};
+
 /** Measured from `settings.svg` (viewBox 309.75 x 156). */
 export const DEFAULT_CHROME: PopupChrome = {
     titleBar: { top: 0.87, height: 19.79 },
@@ -100,6 +122,48 @@ export const ABOUT_CHROME: PopupChrome = {
 };
 
 /**
+ * Measured from `organizers popup.svg` (viewBox 303 x 305.25). Unlike the other
+ * popups this artwork is a template: the bands above and below the portrait are
+ * left blank, and the "Name Here" / "Title Here" in the mockup were annotations,
+ * not part of the file. So nothing needs masking — the live text just lands in
+ * the empty bands.
+ *
+ *   title bar  y 3.04 -> 33.18, x 0.86 -> 302.32 (#ffd44b)
+ *   minimize   x 256.75 -> 271.71, y 10.81 -> 25.77
+ *   close      x 275.25 -> 290.21, y 10.81 -> 25.77
+ */
+export const ORGANIZERS_CHROME: PopupChrome = {
+    titleBar: { left: 0.28, width: 99.49, top: 0.99, height: 9.88 },
+    minimize: { left: 84.73, top: 3.54, width: 4.94, height: 4.9 },
+    close: { left: 90.84, top: 3.54, width: 4.94, height: 4.9 },
+};
+
+/**
+ * Content bands for the same artwork.
+ *
+ *   portrait     x 66.74 -> 231.04, y 88.74 -> 253.04 (the checkerboard)
+ *   left arrow   x 9.71 -> 49.36,   y 245.80 -> 285.45
+ *   right arrow  x 238.31 -> 283.20, y 244.08 -> 288.97
+ *
+ * The arrows' boxes are the embedded PNGs' full extent, which is wider than the
+ * drawn chevron — that is deliberate, it buys a bigger tap target and overlaps
+ * nothing.
+ *
+ * The two text bands are the gaps the artwork leaves. `name` is centred on the
+ * portrait rather than on the window, because the portrait sits a few units left
+ * of centre. `title` is centred on the arrows' own vertical centre (y 266), not
+ * on the gap below the portrait — centring it in the gap would sit it ~8 units
+ * below the arrows and read as misaligned.
+ */
+export const ORGANIZERS_CAROUSEL: PopupCarousel = {
+    name: { left: 5.87, top: 21.97, width: 86.53, height: 5.61 },
+    title: { left: 16.29, top: 84.39, width: 62.36, height: 5.5 },
+    photo: { left: 22.03, top: 29.07, width: 54.22, height: 53.82 },
+    prev: { left: 3.2, top: 80.53, width: 13.09, height: 12.99 },
+    next: { left: 78.65, top: 79.96, width: 14.82, height: 14.71 },
+};
+
+/**
  * Where a window first appears, as percentages of the surface. Given in CSS
  * terms so the browser resolves it — the JS never has to recompute the
  * responsive width to work out where a corner is. Omit for centred.
@@ -115,6 +179,8 @@ export type PopupDef = {
     aspect: number;
     /** Override only if a popup's SVG uses different window furniture. */
     chrome?: PopupChrome;
+    /** Set when the artwork is a template the app fills in — see PopupCarousel. */
+    carousel?: PopupCarousel;
     /** Desktop-only starting position; mobile always centres. */
     placement?: Placement;
     /** Opens itself this many ms after the scene mounts. */
@@ -148,6 +214,14 @@ export const POPUPS: Record<string, PopupDef> = {
         title: 'Schedule',
         aspect: 298.5 / 278.999983,
         chrome: SCHEDULE_CHROME,
+    },
+    organizers: {
+        id: 'organizers',
+        src: '/popups/organizers.svg',
+        title: 'Meet the Organizers',
+        aspect: 303 / 305.25,
+        chrome: ORGANIZERS_CHROME,
+        carousel: ORGANIZERS_CAROUSEL,
     },
     welcome: {
         id: 'welcome',

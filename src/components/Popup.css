@@ -11,6 +11,13 @@
   /* Sits above the icon grid, whose dragged cell uses z-index 5. */
   z-index: 10;
   filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45));
+  /*
+   * Lets overlay content size itself against the window rather than the page,
+   * so text inside a popup scales with the responsive width above exactly as
+   * the percentage-positioned boxes do. The width still comes from the clamp
+   * and the height from `aspect-ratio`, so this changes no existing layout.
+   */
+  container-type: inline-size;
 }
 
 .popup__art {
@@ -69,6 +76,82 @@
    still applies so two placed windows don't land exactly on each other. */
 .popup--placed {
   transform: translate(var(--popup-dx, 0px), var(--popup-dy, 0px));
+}
+
+/* ===================================================================== */
+/* Carousel content (Meet the Organizers)                                */
+/*                                                                       */
+/* Laid over template artwork at percentages of its viewBox, the same way */
+/* the window buttons are — see PopupCarousel in popups/registry.ts.      */
+/* ===================================================================== */
+
+/* Spans the window so the boxes inside resolve against the same frame the
+   chrome does. Inert except for the arrows, so it never shadows the title bar
+   or the window buttons painted above it. */
+.popup__carousel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/*
+ * The portrait. `cover` because the frame is square and a supplied photo may
+ * not be — cropping reads better than squashing a face. It must stay opaque and
+ * cover the box exactly: the artwork paints a checkerboard underneath, so any
+ * gap shows up as checks rather than as blank space.
+ */
+.popup__carousel-photo {
+  position: absolute;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Both bands are empty in the artwork, so there is nothing to mask — the text
+   simply lands in the gap the design leaves for it. */
+.popup__carousel-name,
+.popup__carousel-title {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'VT323', 'Courier New', monospace;
+  line-height: 1;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Sized against the window, not the page, so they track the responsive width.
+   Colours are the artwork's own: the title bar's yellow and its white. */
+.popup__carousel-name {
+  color: #ffd44b;
+  font-size: 4.8cqw;
+}
+
+.popup__carousel-title {
+  color: #fff;
+  font-size: 5.8cqw;
+}
+
+/* Invisible, like the window buttons — the chevrons are painted into the SVG.
+   The box is the arrow graphic's full extent, which is wider than the drawn
+   chevron and makes for a comfortable target. */
+.popup__carousel-arrow {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup__carousel-arrow:focus-visible {
+  outline: 2px solid var(--taskbar-bg);
+  outline-offset: 1px;
 }
 
 /* ===================================================================== */

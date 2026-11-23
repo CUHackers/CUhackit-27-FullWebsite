@@ -2,6 +2,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from
 import { chromeFor } from '../popups/registry';
 import type { Box, PopupDef } from '../popups/registry';
 import { useWindowDrag } from '../hooks/useWindowDrag';
+import OrganizerCarousel from './OrganizerCarousel';
 import './Popup.css';
 
 const pct = (box: Box) => ({
@@ -91,6 +92,10 @@ const Popup = ({ def, x, y, offset, z, mobile, boundsRef, onClose, onFocus, onMo
             onPointerDown={onFocus}
         >
             <img className="popup__art" src={def.src} alt="" draggable={false} />
+
+            {/* Only for artwork that is a template — see PopupCarousel. Rendered
+                before the title bar and buttons so those keep their precedence. */}
+            {def.carousel ? <OrganizerCarousel geometry={def.carousel} /> : null}
 
             {/* Drag handle. Desktop only — omitted entirely on mobile so there is
                 nothing to grab. */}

@@ -48,7 +48,14 @@ type DesktopIcon = {
 
 const DESKTOP_ICONS: DesktopIcon[] = [
     // Top-left cluster
-    { id: 'organizers', icon: 'meetTheOrganizers', label: 'Organizers', anchor: { left: 1, top: 1 }, scale: 1.15 },
+    {
+        id: 'organizers',
+        icon: 'meetTheOrganizers',
+        label: 'Organizers',
+        anchor: { left: 1, top: 1 },
+        popup: 'organizers',
+        scale: 1.15,
+    },
     { id: 'photos', icon: 'pics', label: 'Photos', anchor: { left: 2, top: 1 }, url: PHOTO_ALBUM_URL },
     { id: 'contact', icon: 'contactUs', label: 'Contact Us', anchor: { left: 3, top: 1 }, popup: 'contact', scale: 1.1 },
     { id: 'tracks', icon: 'tracks', label: 'Tracks', anchor: { left: 1, top: 2 } },
@@ -64,6 +71,8 @@ const DESKTOP_ICONS: DesktopIcon[] = [
         icon: 'registerHere',
         label: 'Register',
         anchor: { right: 1, top: 1 },
+        // TODO(CUhackit 27): this is still the Hello World 2026 MLH event.
+        // Replace with the CUhackit 27 event page once it is live.
         url: 'https://events.mlh.com/events/14558-hello-world',
         scale: 1.15,
     },
@@ -373,7 +382,7 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
                     {TRAY_RIGHT.map((item) => (
                         <TrayButton key={item.id} item={item} onActivate={activate} />
                     ))}
-                    <span className="desktop__date">08/29/2026</span>
+                    <span className="desktop__date">02/20/2027</span>
                 </div>
             </div>
         </div>

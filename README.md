@@ -23,7 +23,7 @@ npm run dev        # http://localhost:5173
 | `npm run preview` | Serve the production build |
 | `npm run optimize:svg` | Run SVGO over `public/icons` and `public/popups` in place |
 
-`.claude/launch.json` defines the `helloworld-2026` dev server for the Claude
+`.claude/launch.json` defines the `cuhackit-27` dev server for the Claude
 desktop preview pane.
 
 ## Architecture at a glance
