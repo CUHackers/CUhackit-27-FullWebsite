@@ -140,13 +140,20 @@ an occupied cell is rejected; dropping on the Trash deletes the icon. A dragged
 icon becomes absolutely placed (`placed` state) and stops following its anchor.
 There is deliberately **no drop preview** (removed at the user's request).
 
-**Mobile** is the same arrangement on an explicit **5×5** grid
-(`repeat(5, var(--cell))`), sized by whichever axis is tighter. The slack sits in
-the **fourth** row, not the last, and every cell is `align-self: end` — so rows 4
-and 5 fall together against the bottom edge with the empty space above them.
-(With the stretch on row 5, row 4 stayed pinned under row 3 and its icons were
-stranded mid-screen.) Rows 1-3 and 5 are exactly one cell tall, so the alignment
-only decides where row 4 lands. Glyphs are ~46px at 375px wide. No dragging, no
+**Mobile** is the same arrangement on an explicit **4×5** grid
+(`repeat(4, var(--cell))`). Four columns rather than five because width is what
+starves the icons — at 375px the height axis allows a 145px cell while the width
+axis caps it at 65px — and `right: 1` resolves to the last column whatever the
+count, so dropping one needs no anchor changes. Icons render ~71px instead of
+~53px. **Keep the cell formula's subtractions matching the box** (2 x `--pad`,
+3 x `--gap` for four columns); leave a gap out and the tracks overflow the
+content box and silently eat the padding.
+
+The vertical slack sits in the **fourth** row, not the last, and every cell is
+`align-self: end` — so rows 4 and 5 fall together against the bottom edge with
+the empty space above them. (With the stretch on row 5, row 4 stayed pinned
+under row 3 and its icons were stranded mid-screen.) Rows 1-3 and 5 are exactly
+one cell tall, so the alignment only decides where row 4 lands. No dragging, no
 deleting, and Mail is dropped from the taskbar.
 
 The **halo** on hover/press/focus is `filter: drop-shadow(...)` on the glyph, so

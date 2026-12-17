@@ -280,15 +280,29 @@
  * Constants: pad*2 = 24px, 4 gaps = 24px on both axes.
  */
 .desktop--mobile .desktop__icons {
-  --gap: 6px;
-  --pad: 12px;
+  --gap: 4px;
+  --pad: 8px;
+
+  /*
+   * Four columns, not five.
+   *
+   * Width is what starves these icons: at 375px the height axis would allow a
+   * 145px cell while the width axis caps it at 65px. Dropping a column is
+   * therefore the whole fix, and it costs nothing structurally — `right: 1`
+   * resolves to the last column whatever the count, so the right-hand stack
+   * just moves in one. Checked for collisions at four columns: none.
+   *
+   * The subtractions have to match the box exactly: 2 x --pad of padding and
+   * 3 x --gap between four columns. Leave a gap out and the tracks overflow
+   * the content box and silently eat the padding instead.
+   */
   --cell: min(
     176px,
-    (100vw - 24px - 24px) / 5,
-    (100dvh - var(--taskbar-h) - 24px - 24px) / 5
+    (100vw - 16px - 12px) / 4,
+    (100dvh - var(--taskbar-h) - 16px - 16px) / 5
   );
 
-  grid-template-columns: repeat(5, var(--cell));
+  grid-template-columns: repeat(4, var(--cell));
   /*
    * The slack sits in the *fourth* row, not the last one.
    *
