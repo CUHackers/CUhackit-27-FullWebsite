@@ -27,7 +27,11 @@ const HomePage = () => {
                 Switch to the text version of this site
             </button>
 
-            {isMobile ? <MobileView /> : <DesktopView />}
+            {isMobile ? (
+                <MobileView onPlainText={textVersion.enable} />
+            ) : (
+                <DesktopView onPlainText={textVersion.enable} />
+            )}
         </>
     );
 };

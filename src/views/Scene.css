@@ -175,6 +175,68 @@
   height: 40px;
 }
 
+/*
+ * The plain-text switch, centred between the two trays.
+ *
+ * Styled as a real button rather than a bare link: on a taskbar that is
+ * otherwise all icons, a piece of underlined text would read as decoration.
+ * `flex-shrink: 0` keeps it from being squeezed to nothing on a narrow window —
+ * the trays give way first, and they have slack to give.
+ */
+.desktop__plaintext {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border: 1px solid var(--taskbar-border);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.07);
+  color: var(--taskbar-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.desktop__plaintext:hover,
+.desktop__plaintext:focus-visible {
+  border-color: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.16);
+}
+
+.desktop__plaintext:focus-visible {
+  outline: 2px solid var(--taskbar-ink);
+  outline-offset: 2px;
+}
+
+/* Only ~81px of taskbar sits between the trays at 375px, so the label drops to
+   "Plain text" there. The spoken name stays whole via aria-label. */
+.desktop--mobile .desktop__plaintext {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.desktop--mobile .desktop__plaintext-tail {
+  display: none;
+}
+
+/*
+ * The label is only ~24px tall at that size, matching the small tray icons
+ * beside it. A pseudo-element takes the tap target to 44px without changing
+ * what is drawn. Vertical only: the trays sit 5px away on either side, so
+ * growing sideways would start swallowing them.
+ */
+.desktop--mobile .desktop__plaintext {
+  position: relative;
+}
+
+.desktop--mobile .desktop__plaintext::after {
+  content: '';
+  position: absolute;
+  inset: -10px 0;
+}
+
 /* Bare readout at the far right of the taskbar. VT323 is a pixel font, so it
    needs a larger size than the UI font to read at the same optical weight. */
 .desktop__date {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { POPUP_CONTENT, UNAVAILABLE_LABELS } from '../data/popupContent';
+import { POPUP_CONTENT } from '../data/popupContent';
 import type { PopupContent } from '../data/popupContent';
 import ContentBlocks from './ContentBlocks';
 import { ORGANIZERS } from '../data/organizers';
@@ -23,7 +23,7 @@ import './TextVersion.css';
 const Section = ({ id, content }: { id: string; content: PopupContent }) => (
     <section aria-labelledby={`textv-${id}`}>
         <h2 id={`textv-${id}`}>{content.heading}</h2>
-        <ContentBlocks blocks={content.blocks} />
+        <ContentBlocks blocks={content.blocks} omitImages />
     </section>
 );
 
@@ -49,8 +49,6 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
         headingRef.current?.focus();
     }, []);
 
-    const unavailable = Object.values(UNAVAILABLE_LABELS);
-
     return (
         <div className="textv">
             <a className="textv__skip" href="#textv-main">
@@ -75,7 +73,17 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
                 </p>
 
                 <section aria-labelledby="textv-essentials">
-                    <h2 id="textv-essentials">The essentials</h2>
+                    {/*
+                     * Not drawn, but still a heading. Taking it out of the
+                     * document entirely would mean someone navigating by
+                     * heading jumped straight from the page title to "About",
+                     * skipping the date, the venue and the register link —
+                     * which, in the version built for exactly that reader,
+                     * would cost more than the line of text saves.
+                     */}
+                    <h2 id="textv-essentials" className="visually-hidden">
+                        The essentials
+                    </h2>
                     <dl className="textv__pairs">
                         <div className="textv__pair">
                             <dt>Date</dt>
@@ -202,25 +210,10 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
                     <h2 id="textv-media">Photos and video</h2>
                     <p>
                         <a href={PHOTO_ALBUM_URL} target="_blank" rel="noopener noreferrer">
-                            Photos and video from previous events (opens in a new tab)
+                            Photos and Videos from CUhackit &rsquo;27 (opens in a new tab)
                         </a>
                     </p>
                 </section>
-
-                {unavailable.length > 0 ? (
-                    <section aria-labelledby="textv-soon">
-                        <h2 id="textv-soon">Not published yet</h2>
-                        <p>
-                            These appear on the desktop but have no content behind them yet. They
-                            are listed here so you know nothing is being withheld from this version.
-                        </p>
-                        <ul>
-                            {unavailable.map((label) => (
-                                <li key={label}>{label}</li>
-                            ))}
-                        </ul>
-                    </section>
-                ) : null}
 
                 <Section id="credits" content={POPUP_CONTENT.settings} />
 
@@ -228,11 +221,6 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
                     <button type="button" className="textv__exit" onClick={onExit}>
                         Return to the desktop
                     </button>
-                    <p className="textv__note">
-                        The desktop presents this same information as a simulated retro operating
-                        system, with draggable icons and windows. Your choice is remembered on this
-                        device.
-                    </p>
                 </footer>
             </main>
         </div>

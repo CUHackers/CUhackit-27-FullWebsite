@@ -150,14 +150,3 @@ export const POPUP_CONTENT: Record<string, PopupContent> = {
         blocks: [{ kind: 'paragraph', text: 'Made with caffeine by Mia & Jack.' }],
     },
 };
-
-/**
- * Desktop items that are focusable but have nothing behind them yet.
- *
- * They stay on the desktop because the artwork is part of the design, but a
- * screen reader should say so rather than offering a button that does nothing —
- * and the text version lists them so the absence is explained, not silent.
- */
-export const UNAVAILABLE_LABELS: Record<string, string> = {
-    mail: 'Mail',
-};

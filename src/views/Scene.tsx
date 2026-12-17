@@ -93,9 +93,9 @@ const DESKTOP_ICONS: DesktopIcon[] = [
      * Top Secret is held back until nearer the event — see "What still needs
      * doing" in the README. Uncommenting this line is the whole job: the
      * artwork is still in public/icons/topSecret.svg, and bottom 3 is free, so
-     * it returns to the top of this stack rather than landing on Rules. If it
-     * comes back inert, add it to UNAVAILABLE_LABELS in data/popupContent.ts
-     * too, so the text version keeps saying so.
+     * it returns to the top of this stack rather than landing on Rules. With no
+     * `popup` or `url` it announces itself as "(not available yet)", which
+     * `accessibleName` below derives on its own.
      */
     // { id: 'topsecret', icon: 'topSecret', label: 'Top Secret', anchor: { left: 1, bottom: 3 } },
 
@@ -256,7 +256,7 @@ const TrayButton = ({
  * Both form factors render this so the arrangement can't drift between them;
  * `mobile` only scales the chrome down and drops the drag gesture.
  */
-const Scene = ({ mobile = false }: { mobile?: boolean }) => {
+const Scene = ({ mobile = false, onPlainText }: { mobile?: boolean; onPlainText: () => void }) => {
     const gridRef = useRef<HTMLUListElement | null>(null);
     const surfaceRef = useRef<HTMLDivElement | null>(null);
     const [placed, setPlaced] = useState<Positions>({});
@@ -461,6 +461,28 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
                         ))}
                     </div>
                 </div>
+
+                {/*
+                  * The way out of the simulation, in plain sight. The skip link
+                  * above the desktop covers keyboard and screen-reader users,
+                  * but it is invisible until focused — anyone who simply finds
+                  * the artwork hard to read would never know it exists. This
+                  * sits between the two trays, which `space-between` places
+                  * within a few pixels of the taskbar's centre at every width
+                  * without it ever being able to overlap them.
+                  */}
+                <button
+                    type="button"
+                    className="desktop__plaintext"
+                    aria-label="Plain text version"
+                    onClick={onPlainText}
+                >
+                    {/* "version" is dropped on mobile, where the gap between
+                        the trays is only ~81px. aria-label keeps the spoken
+                        name whole, and the visible text stays a subset of it
+                        (WCAG 2.5.3). */}
+                    Plain text<span className="desktop__plaintext-tail"> version</span>
+                </button>
 
                 <div className="desktop__tray">
                     {TRAY_RIGHT.map((item) => (

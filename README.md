@@ -60,7 +60,7 @@ views/Scene.tsx  ← almost everything lives here
 | `src/data/organizers.ts` | `ORGANIZERS` — the carousel's name/title/photo list |
 | `src/data/faq.ts` | `FAQ` — the five questions and their answers |
 | `src/data/rules.ts` | `RULES` — the five rules |
-| `src/data/popupContent.ts` | **Transcriptions of the popup artwork** (see [Accessibility](#accessibility)) plus `UNAVAILABLE_LABELS` |
+| `src/data/popupContent.ts` | **Transcriptions of the popup artwork** (see [Accessibility](#accessibility)) |
 | `src/components/OrganizerCarousel.tsx` | The Organizers popup's cycling name, title and portrait |
 | `src/components/PickerPanel.tsx` | The button-list windows (FAQs, Rules): buttons plus the panel they fill |
 | `src/components/TextVersion.tsx` / `.css` | The accessible plain-document version of the whole site |
@@ -103,6 +103,7 @@ Taskbar buttons act on a **single click** on both. An item has either a `popup`
 | Mail | taskbar apps | — | — |
 | Sponsors | taskbar apps | — | popup `sponsors` (TBD artwork) |
 | Volume | taskbar right | — | — |
+| Plain text version | taskbar centre | — | switches to the text version |
 | Settings | taskbar right | — | popup `settings` |
 | 02/20/2027 | taskbar far right | — | static text, VT323 (`EVENT_DATE_SHORT`) |
 | Welcome | — | — | popup `welcome`, **auto-opens 3s after mount** |
@@ -198,11 +199,18 @@ simulated desktop reads correctly in place.
 > wording and the transcription has to change with it, or assistive tech will
 > confidently report the old copy. Nothing automated catches this.
 
-**2. The text version.** The first focusable element on the page is a skip link
-("Switch to the text version of this site"). It swaps the whole desktop for an
-ordinary scrolling document built from the same data — `event.ts`, `organizers.ts`
-and `popupContent.ts` — so the two can't disagree. The choice persists in
-`localStorage` under `cuhackit:text-version`.
+**2. The text version.** Two ways in: a **"Plain text version" button in the
+middle of the taskbar**, visible to everyone, and a skip link that is the first
+focusable element on the page ("Switch to the text version of this site") for
+anyone arriving by keyboard. Either swaps the whole desktop for an ordinary
+scrolling document built from the same data — `event.ts`, `organizers.ts`,
+`faq.ts`, `rules.ts` and `popupContent.ts` — so the two can't disagree. The
+choice persists in `localStorage` under `cuhackit:text-version`.
+
+The taskbar button sits between the two trays rather than being positioned at
+the centre: `space-between` puts it within a few pixels of centre at every
+width, and flex can never let it overlap them. Its label drops to "Plain text"
+below 820px, where only ~81px of bar separates the trays.
 
 Also worth knowing:
 
@@ -213,10 +221,12 @@ Also worth knowing:
   icon that opened it.
 - The text version lifts the viewport's `user-scalable=no` (WCAG 1.4.4) and
   restores it on exit. The desktop keeps the lock, since it is a simulated OS.
-- Inert items are listed in `UNAVAILABLE_LABELS` so they announce as
-  "(not available yet)" and appear under "Not published yet" in the text version.
-  **Add an entry whenever you add an inert item**, and remove it when you wire
-  one up.
+- An item with no `popup` and no `url` announces itself as
+  "(not available yet)" — `accessibleName` in `Scene.tsx` derives that from the
+  entry alone, so an inert icon never presents as a button that does nothing.
+- The text version leaves out `image` blocks (`omitImages` on `ContentBlocks`).
+  They describe a picture inside the artwork, which helps where the artwork is
+  on screen and reads oddly where it is not.
 
 ## Recipes
 
@@ -383,12 +393,11 @@ CUhackit 27, but some of it is waiting on content that doesn't exist yet.
 - **Top Secret is held back until nearer the event.** Its entry in
   `DESKTOP_ICONS` is commented out and its artwork is still in
   `public/icons/topSecret.svg`, so bringing it back is uncommenting one line —
-  plus an `UNAVAILABLE_LABELS` entry if it returns without content behind it.
   Whatever it turns out to be still has to be designed and built.
 - **Mail** is the only item left with no content and no window at all. It
-  degrades honestly (see
-  [Accessibility](#accessibility)). Power and Volume are OS furniture and are
-  meant to stay inert.
+  announces itself as not available (see [Accessibility](#accessibility)) but
+  is no longer listed anywhere in the text version. Power and Volume are OS
+  furniture and are meant to stay inert.
 
 **Before launch:**
 
