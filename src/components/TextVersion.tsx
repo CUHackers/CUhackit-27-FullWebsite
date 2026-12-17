@@ -68,7 +68,7 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
                 </h1>
 
                 <p className="textv__lead">
-                    {EVENT_NAME} is Clemson&rsquo;s flagship hackathon, taking place on{' '}
+                    {EVENT_NAME} is Clemson&rsquo;s flagship hackathon, running from{' '}
                     {EVENT_DATE_LONG}.
                 </p>
 
@@ -210,7 +210,7 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
                     <h2 id="textv-media">Photos and video</h2>
                     <p>
                         <a href={PHOTO_ALBUM_URL} target="_blank" rel="noopener noreferrer">
-                            Photos and Videos from CUhackit &rsquo;27 (opens in a new tab)
+                            Photos and Videos from {EVENT_NAME} (opens in a new tab)
                         </a>
                     </p>
                 </section>

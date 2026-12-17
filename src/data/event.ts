@@ -7,13 +7,18 @@
  * the accessible copy being the one nobody notices has gone stale.
  */
 
-export const EVENT_NAME = 'CUhackit 27';
+export const EVENT_NAME = 'CUhackit ’27';
 
 /** As the taskbar prints it. */
 export const EVENT_DATE_SHORT = '02/20/2027';
 
-/** Spelled out, so a screen reader reads a date rather than nine digits. */
-export const EVENT_DATE_LONG = 'Saturday, 20 February 2027';
+/**
+ * Spelled out, so a screen reader reads a date rather than nine digits — and
+ * as a range, because hacking runs overnight into Sunday (see the schedule).
+ * EVENT_DATE_SHORT above stays the start date: it is the taskbar's clock
+ * readout, which has room for one date, not two.
+ */
+export const EVENT_DATE_LONG = 'Saturday 20 to Sunday 21 February 2027';
 
 export const VENUE = '225 Walter T Cox Blvd, Clemson, SC 29634';
 

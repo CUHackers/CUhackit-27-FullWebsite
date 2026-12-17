@@ -1,11 +1,11 @@
-# CUhackit 27
+# CUhackit ’27
 
-Website for the CUhackit 27 hackathon (Clemson, 02/20/2027). The whole site
+Website for the CUhackit ’27 hackathon (Clemson, 20-21 February 2027). The whole site
 is a **simulated retro desktop OS**: a wallpaper, a grid of draggable app icons,
 a taskbar, and draggable popup windows. There is one route and the page never
 scrolls.
 
-The site was built for Hello World 2026 and repurposed for CUhackit 27; some
+The site was built for Hello World 2026 and repurposed for CUhackit ’27; some
 artwork still carries the old event's details. See
 [What still needs doing](#what-still-needs-doing).
 
@@ -100,7 +100,7 @@ Taskbar buttons act on a **single click** on both. An item has either a `popup`
 | Trash | desktop | right 1, bottom 1 | drop target: deletes icons dropped on it |
 | Power | taskbar left | — | — |
 | Video | taskbar apps | — | url → Box album (same as Photos) |
-| Mail | taskbar apps | — | — |
+| Mail | taskbar apps | — | — (desktop only; dropped on mobile, where the bar is tight) |
 | Sponsors | taskbar apps | — | popup `sponsors` (TBD artwork) |
 | Volume | taskbar right | — | — |
 | Plain text version | taskbar centre | — | switches to the text version |
@@ -141,9 +141,13 @@ icon becomes absolutely placed (`placed` state) and stops following its anchor.
 There is deliberately **no drop preview** (removed at the user's request).
 
 **Mobile** is the same arrangement on an explicit **5×5** grid
-(`repeat(5, var(--cell))`), sized by whichever axis is tighter; the last row
-stretches so bottom-anchored icons hug the bottom edge. Glyphs are ~46px at 375px
-wide. No dragging, no deleting.
+(`repeat(5, var(--cell))`), sized by whichever axis is tighter. The slack sits in
+the **fourth** row, not the last, and every cell is `align-self: end` — so rows 4
+and 5 fall together against the bottom edge with the empty space above them.
+(With the stretch on row 5, row 4 stayed pinned under row 3 and its icons were
+stranded mid-screen.) Rows 1-3 and 5 are exactly one cell tall, so the alignment
+only decides where row 4 lands. Glyphs are ~46px at 375px wide. No dragging, no
+deleting, and Mail is dropped from the taskbar.
 
 The **halo** on hover/press/focus is `filter: drop-shadow(...)` on the glyph, so
 it traces the artwork's silhouette rather than a box. `:active` is what carries
@@ -198,6 +202,10 @@ simulated desktop reads correctly in place.
 > **These must be kept in step with the artwork.** Re-export a popup with new
 > wording and the transcription has to change with it, or assistive tech will
 > confidently report the old copy. Nothing automated catches this.
+>
+> One deliberate exception: transcriptions write the event as "CUhackit ’27",
+> with the apostrophe the artwork's lettering lacks, so the spoken name matches
+> the rest of the site. Everything else follows the picture word for word.
 
 **2. The text version.** Two ways in: a **"Plain text version" button in the
 middle of the taskbar**, visible to everyone, and a skip link that is the first
@@ -366,7 +374,7 @@ browser pane. That environment has quirks that produce false failures:
 ## What still needs doing
 
 The site was built for Hello World 2026. The code has been repurposed for
-CUhackit 27, but some of it is waiting on content that doesn't exist yet.
+CUhackit ’27, but some of it is waiting on content that doesn't exist yet.
 
 **Live-facing and wrong:**
 
@@ -376,11 +384,13 @@ CUhackit 27, but some of it is waiting on content that doesn't exist yet.
   the form. Anyone without a Google account, or outside whichever organization
   the forms are restricted to, cannot respond. Fix it in Forms' own sharing
   settings; nothing in this repo can.
-- **The site calls the event a single day; the schedule now runs two.** The
-  artwork runs 10am Saturday to 2:30pm Sunday, but `EVENT_DATE_LONG` in
-  `data/event.ts` says "Saturday, 20 February 2027" and the taskbar prints
-  `02/20/2027`. Decide whether the event is billed as one date or a weekend,
-  then make the two agree.
+- **The link-preview copy still bills the event as one day.** `EVENT_DATE_LONG`
+  and the schedule both say 20-21 February now, but the hand-written
+  `description` and `og:description` in `index.html` still read "20 February
+  2027" — a static HTML file cannot import `event.ts`, so the two are only kept
+  together by hand. The taskbar's visible `02/20/2027` is deliberate: it is a
+  clock readout with room for one date, and its spoken equivalent gives the
+  range.
 
 **Waiting on content:**
 

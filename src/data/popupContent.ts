@@ -14,6 +14,12 @@
  * **Keep these in step with the artwork.** If a popup SVG is re-exported with
  * different words, the transcription here has to change with it, or assistive
  * technology will confidently report the old copy.
+ *
+ * One deliberate exception: the event is written "CUhackit ’27" here, with
+ * an apostrophe, while the artwork paints it without one. That is a
+ * chosen inconsistency — the spoken and written name should match the rest of
+ * the site rather than the lettering in a picture nobody reading this can see.
+ * Everything else must still follow the artwork word for word.
  */
 
 export type ContentBlock =
@@ -63,23 +69,23 @@ export const POPUP_CONTENT: Record<string, PopupContent> = {
                 kind: 'pairs',
                 items: [
                     { term: 'From', detail: 'cuhackit team' },
-                    { term: 'Subject', detail: 'welcome to CUhackit 27!' },
+                    { term: 'Subject', detail: 'welcome to CUhackit ’27!' },
                 ],
             },
             {
                 kind: 'paragraph',
-                text: 'Thanks for your interest in CUhackit 27! Click the icons for more info about the event, and dont forget to register!',
+                text: 'Thanks for your interest in CUhackit ’27! Click the icons for more info about the event, and dont forget to register!',
             },
             { kind: 'paragraph', text: '— The Team' },
         ],
     },
 
     about: {
-        heading: 'About CUhackit 27',
+        heading: 'About CUhackit ’27',
         blocks: [
             {
                 kind: 'paragraph',
-                text: "CUhackit 27 is Clemson's flagship hackathon! Bringing together students, industry sponsors, and mentors, CUhackit is a weekend of building, learning, and pushing your ideas further than you thought possible. Whether you're a seasoned hacker or coming off your first event at Hello World, CUhackit 27 is your chance to take on ambitious projects and see them through from idea to demo. Form a team, pick a challenge, and build something that tackles a real-world problem, with workshops and mentors there to support you every step of the way.",
+                text: "CUhackit ’27 is Clemson's flagship hackathon! Bringing together students, industry sponsors, and mentors, CUhackit is a weekend of building, learning, and pushing your ideas further than you thought possible. Whether you're a seasoned hacker or coming off your first event at Hello World, CUhackit ’27 is your chance to take on ambitious projects and see them through from idea to demo. Form a team, pick a challenge, and build something that tackles a real-world problem, with workshops and mentors there to support you every step of the way.",
             },
             {
                 kind: 'paragraph',
@@ -87,7 +93,7 @@ export const POPUP_CONTENT: Record<string, PopupContent> = {
             },
             {
                 kind: 'paragraph',
-                text: "And of course, no hackathon is complete without the essentials: enjoy free food throughout the event, grab some swag, and compete for bigger prizes. Whatever you're building, we can't wait to see it at CUhackit 27!",
+                text: "And of course, no hackathon is complete without the essentials: enjoy free food throughout the event, grab some swag, and compete for bigger prizes. Whatever you're building, we can't wait to see it at CUhackit ’27!",
             },
             {
                 kind: 'image',

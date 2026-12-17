@@ -339,6 +339,14 @@ const Scene = ({ mobile = false, onPlainText }: { mobile?: boolean; onPlainText:
 
     // Mobile is read-only: no handlers attached, so nothing can be moved or
     // dropped on the trash.
+    /*
+     * Mail is dropped on mobile. It is inert — no popup, no link — and the
+     * taskbar there has only ~81px between the trays once the plain-text
+     * button sits in the middle, so the one item that does nothing is the one
+     * to give up. It stays on the desktop, where there is room for it.
+     */
+    const trayApps = mobile ? TRAY_APPS.filter((item) => item.id !== 'mail') : TRAY_APPS;
+
     const gridDragProps = mobile
         ? {}
         : { onPointerMove, onPointerUp: endDrag, onPointerCancel: endDrag };
@@ -456,7 +464,7 @@ const Scene = ({ mobile = false, onPlainText }: { mobile?: boolean; onPlainText:
                     ))}
 
                     <div className="desktop__tray desktop__tray--apps">
-                        {TRAY_APPS.map((item) => (
+                        {trayApps.map((item) => (
                             <TrayButton key={item.id} item={item} onActivate={activate} />
                         ))}
                     </div>
