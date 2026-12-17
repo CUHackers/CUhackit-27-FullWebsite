@@ -43,7 +43,7 @@ views/Scene.tsx  ← almost everything lives here
   ├─ .desktop__surface   wallpaper + icon grid + popup layer
   │    ├─ <ul .desktop__icons>   DESKTOP_ICONS, positioned on a CSS grid
   │    └─ <Popup> × n            one per open window (components/Popup.tsx)
-  └─ .desktop__taskbar   TRAY_LEFT | TRAY_APPS ……… TRAY_RIGHT + date
+  └─ .desktop__taskbar   TRAY_LEFT | TRAY_APPS … [Plain text version] … TRAY_RIGHT + date
 ```
 
 | File | Role |
@@ -170,16 +170,22 @@ overlays** on top at percentage coordinates:
 - a title-bar strip (drag handle, desktop only — not rendered on mobile)
 - a Minimize button and a Close button (both currently just close the window)
 
-Those percentages live in `registry.ts` as a `PopupChrome` per artwork. **Every
-popup SVG so far has had different geometry**, so each has its own `*_CHROME`:
+Those percentages live in `registry.ts` as a `PopupChrome` per **artwork**.
+Nearly every artwork has had different geometry, so most have their own
+`*_CHROME` — the exception is `tbd.svg`, which three popups share. Eleven popups
+are drawn by nine artworks:
 
-| Popup | Aspect | Title bar | Notes |
+| Popup | Aspect | Chrome | Notes |
 | --- | --- | --- | --- |
-| `settings` | 1.986 | full width, 19.79% tall | uses `DEFAULT_CHROME` |
-| `welcome` | 1.310 | full width, 13.10% | `placement: { left: 20, bottom: 14 }`, auto-opens |
-| `contact` | 1.975 | full width, 19.20% | art inset 5.36 left / 3.41 top |
-| `schedule` | 1.070 | left 7.60%, width 92.12% | art inset on the **left** |
-| `about` | 1.114 | left 11.74%, width 88.07% | artwork wrapped in `<g transform="matrix(1, 0, 0, 1, 31, 4)">` (+31/+4) |
+| `settings` | 1.986 | `DEFAULT_CHROME` | full-width bar, 19.79% tall |
+| `welcome` | 1.310 | `WELCOME_CHROME` | `placement: { left: 20, bottom: 14 }`, auto-opens |
+| `contact` | 1.975 | `CONTACT_CHROME` | art inset 5.36 left / 3.41 top |
+| `schedule` | 1.070 | `SCHEDULE_CHROME` | bar at left 7.60%, width 92.12% — art inset on the **left** |
+| `about` | 1.114 | `ABOUT_CHROME` | bar at left 11.74%, width 88.07%. Artwork wrapped in a `matrix(1, 0, 0, 1, 31, 4)` group (+31/+4), which SVGO rewrites to `translate(31 4)` |
+| `organizers` | 0.993 | `ORGANIZERS_CHROME` | also carries `ORGANIZERS_CAROUSEL` — a template, not a finished picture |
+| `faq` | 1.028 | `FAQ_CHROME` | also carries `FAQ_PANEL` (`PopupPicker`) |
+| `rules` | 1.059 | `RULES_CHROME` | also carries `RULES_PANEL` (`PopupPicker`) |
+| `tracks`, `guide`, `sponsors` | 1.995 | `TBD_CHROME` | three popups, one `tbd.svg`. Separate entries because `usePopups` keys by id — sharing one would mean opening Sponsors merely raised Tracks' window |
 
 **Positioning modes** (`Popup.tsx`): *centred* (default, and always on mobile),
 *placed* (`def.placement` corner offsets, desktop only), *dragged* (absolute px
@@ -225,7 +231,8 @@ choice persists in `localStorage` under `cuhackit:text-version`.
 The taskbar button sits between the two trays rather than being positioned at
 the centre: `space-between` puts it within a few pixels of centre at every
 width, and flex can never let it overlap them. Its label drops to "Plain text"
-below 820px, where only ~81px of bar separates the trays.
+below 820px: the full label needs ~142px and the gap between the trays is ~112px
+at 375px wide, even with Mail dropped.
 
 Also worth knowing:
 
@@ -270,7 +277,7 @@ Also worth knowing:
    faces *geometrically* (small, square, top ~15% of the box — never by fill
    colour), and diff against the overlay rects; also check
    `document.elementFromPoint` at each button's centre returns the button.
-   All five popups currently agree with their artwork to within 0.01%.
+   All nine artworks currently agree with their overlays to within 0.01%.
 
 ### Add a desktop icon
 
@@ -284,8 +291,10 @@ Also worth knowing:
    the same size (75.2px at a 1280×800 window).
 3. `npm run optimize:svg`.
 4. Add an entry to `DESKTOP_ICONS` with an `anchor`, and optionally `popup`,
-   `url`, or `scale`. Check the anchor doesn't collide with an existing one on
-   the 5-row minimum.
+   `url`, or `scale`. Check the anchor doesn't collide with an existing one at
+   the **5-row minimum on desktop** or on mobile's **4x5** grid — mobile is the
+   tighter of the two, since `left: 3` and `right: 2` both land in column 3
+   there.
 
 ### Add a link
 
@@ -302,8 +311,8 @@ that by eye. Clipping only kicks in above ~1.37×.
 
 | Asset | Notes |
 | --- | --- |
-| `public/icons/*.svg` | Normalized viewBoxes (see recipe), then SVGO'd. Every one is referenced by `DESKTOP_ICONS` or a `TRAY_*` array. |
-| `public/popups/*.svg` | SVGO'd. `about.svg` is **968KB** (126 dither paths plus an embedded JPEG) — 46% of `public/` and 5× the next largest. `tbd.svg` is drawn by three popups at once. |
+| `public/icons/*.svg` | Normalized viewBoxes (see recipe), then SVGO'd. All are referenced by `DESKTOP_ICONS` or a `TRAY_*` array except `topSecret.svg`, whose entry is commented out. |
+| `public/popups/*.svg` | SVGO'd. `about.svg` is **966KB** (126 dither paths plus an embedded JPEG) — 29% of `public/`'s 3.2MB and 5.9x the next largest file. `tbd.svg` is drawn by three popups at once. |
 | `public/organizers/*.jpg` | Carousel portraits — eight, 512x512, cropped square and centred on the face. The frame is 1:1 and crops rather than squashes, so square in means square out. |
 | `public/popups/faq.svg`, `rules.svg` | Both paint their five buttons' labels, so the real wording lives in `data/faq.ts` and `data/rules.ts`, not on the buttons. |
 | `public/wallpaper.webp` | 5054×3092, cropped from the designer's export to remove a cyan bar and white strip. Its field colour is exactly `--bg` (`#1c1a2f`), so letterboxing is invisible. Desktop `75% auto`, mobile `contain`. |
@@ -409,7 +418,7 @@ CUhackit ’27, but some of it is waiting on content that doesn't exist yet.
   flagged as such in `data/rules.ts`. Confirm or replace them.
 - **Top Secret is held back until nearer the event.** Its entry in
   `DESKTOP_ICONS` is commented out and its artwork is still in
-  `public/icons/topSecret.svg`, so bringing it back is uncommenting one line —
+  `public/icons/topSecret.svg`, so bringing it back is uncommenting one line.
   Whatever it turns out to be still has to be designed and built.
 - **Mail** is the only item left with no content and no window at all. It
   announces itself as not available (see [Accessibility](#accessibility)) but
@@ -428,10 +437,11 @@ CUhackit ’27, but some of it is waiting on content that doesn't exist yet.
 
 - **State is in memory only.** Icon moves and deletions reset on reload, and on
   crossing the mobile breakpoint. Deletion has no undo and no confirmation.
-- **Mobile popup buttons** are ~21–25px wide (vertically extended to ~41–45px);
-  the artwork places them too close together to widen further without overlap.
+- **Mobile popup buttons** draw at 17–22px and are extended by a pseudo-element
+  to ~21–26px wide by ~41–54px tall. Vertical growth is free; horizontal is not,
+  since the artwork places the two buttons only a few px apart.
 - **No keyboard way to move icons**; dragging is pointer-only.
-- **Asset weight:** `about.svg` 968KB, `power.svg` ~138KB. Re-exporting those
+- **Asset weight:** `about.svg` 966KB, `power.svg` 138KB. Re-exporting those
   with flat fills/patterns instead of per-pixel paths would cut them sharply.
 - The date in the taskbar is hard-coded text, not a clock.
 - **Dead code:** `.scrollable` and `isDragging` returned by `useWindowDrag`.
