@@ -1,0 +1,185 @@
+/*
+ * The text version.
+ *
+ * An ordinary document, deliberately: one column, real headings, generous line
+ * length, system font. It scrolls itself rather than the page, because the shell
+ * locks the body (index.css) to stop the desktop simulation from bouncing.
+ */
+.textv {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+/* Visible only when focused — the first stop for a keyboard user inside here. */
+.textv__skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2;
+  padding: 12px 16px;
+  background: var(--taskbar-bg);
+  color: var(--taskbar-ink);
+  font-weight: 600;
+}
+
+.textv__skip:focus {
+  left: 0;
+}
+
+.textv__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--taskbar-border);
+  background: var(--taskbar-bg);
+  color: var(--taskbar-ink);
+}
+
+.textv__badge {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.textv__exit {
+  padding: 10px 16px;
+  border: 2px solid var(--taskbar-ink);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--taskbar-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.textv__exit:hover {
+  background: rgba(0, 0, 0, 0.12);
+}
+
+.textv__foot .textv__exit {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.textv__foot .textv__exit:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ~70 characters a line, which is where long prose stays comfortable. */
+.textv__main {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+}
+
+.textv h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  line-height: 1.15;
+}
+
+/* The heading takes focus on open; it is a destination, not a control, so it
+   gets no focus ring of its own beyond the browser's. */
+.textv h1:focus-visible {
+  outline: 2px solid var(--taskbar-bg);
+  outline-offset: 4px;
+}
+
+.textv h2 {
+  margin: 40px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: clamp(1.25rem, 3.4vw, 1.5rem);
+}
+
+.textv p {
+  margin: 0 0 14px;
+}
+
+.textv__lead {
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.textv__note {
+  color: var(--muted);
+}
+
+.textv a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.textv a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.textv :is(a, button):focus-visible {
+  outline: 2px solid var(--taskbar-bg);
+  outline-offset: 2px;
+}
+
+.textv ul {
+  margin: 0 0 14px;
+  padding-left: 1.25em;
+}
+
+.textv li {
+  margin-bottom: 6px;
+}
+
+.textv__people {
+  list-style: none;
+  padding-left: 0;
+}
+
+/* Term and detail side by side on a roomy screen, stacked when narrow. */
+.textv__pairs {
+  margin: 0 0 14px;
+}
+
+.textv__pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.textv__pair dt {
+  flex: 0 0 8.5em;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.textv__pair dd {
+  flex: 1 1 14em;
+  margin: 0;
+}
+
+.textv__foot {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.textv__foot .textv__note {
+  margin-top: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .textv {
+    scroll-behavior: smooth;
+  }
+}

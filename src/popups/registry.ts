@@ -50,6 +50,22 @@ export type PopupCarousel = {
     next: Box;
 };
 
+/**
+ * Geometry for the FAQ window: a column of question buttons and the panel that
+ * answers whichever one is picked.
+ *
+ * Unlike PopupCarousel's bands, the buttons here are *already drawn* — the
+ * artwork paints "QUESTION 1" through "QUESTION 5" on them. So these boxes are
+ * transparent hit areas like the window furniture, not content overlays; only
+ * `answer` carries anything visible.
+ */
+export type PopupFaq = {
+    /** One per painted button, top to bottom. */
+    questions: Box[];
+    /** The tan panel on the right. */
+    answer: Box;
+};
+
 /** Measured from `settings.svg` (viewBox 309.75 x 156). */
 export const DEFAULT_CHROME: PopupChrome = {
     titleBar: { top: 0.87, height: 19.79 },
@@ -149,18 +165,99 @@ export const ORGANIZERS_CHROME: PopupChrome = {
  * drawn chevron — that is deliberate, it buys a bigger tap target and overlaps
  * nothing.
  *
- * The two text bands are the gaps the artwork leaves. `name` is centred on the
- * portrait rather than on the window, because the portrait sits a few units left
- * of centre. `title` is centred on the arrows' own vertical centre (y 266), not
- * on the gap below the portrait — centring it in the gap would sit it ~8 units
- * below the arrows and read as misaligned.
+ * The two text bands were found by scanning the rendered artwork for runs of
+ * rows that are nothing but panel grey, rather than inferred from neighbouring
+ * shapes — the gaps are bigger than the surrounding geometry suggests:
+ *
+ *   name band    y 55.75 -> 84.00  (full content width)
+ *   title band   y 257.75 -> 287.50 (scanned between the arrows)
+ *
+ * Both are ~29 units tall, and the mockup centres its text horizontally on the
+ * window, not on the portrait — so both bands are centred at 50%.
+ *
+ * `title` is narrower than `name` on purpose: it is the widest box still centred
+ * on the window that cannot reach either arrow (the right arrow starts at 78.65%
+ * and is the tighter side). A long role therefore shrinks to fit inside the
+ * arrows instead of running underneath them.
  */
 export const ORGANIZERS_CAROUSEL: PopupCarousel = {
-    name: { left: 5.87, top: 21.97, width: 86.53, height: 5.61 },
-    title: { left: 16.29, top: 84.39, width: 62.36, height: 5.5 },
+    name: { left: 6.6, top: 18.26, width: 86.8, height: 9.25 },
+    title: { left: 21.35, top: 84.44, width: 57.3, height: 9.75 },
     photo: { left: 22.03, top: 29.07, width: 54.22, height: 53.82 },
     prev: { left: 3.2, top: 80.53, width: 13.09, height: 12.99 },
     next: { left: 78.65, top: 79.96, width: 14.82, height: 14.71 },
+};
+
+/** Every TBD window draws the same artwork. */
+const TBD_SRC = '/popups/tbd.svg';
+const TBD_ASPECT = 309.75 / 155.25;
+
+/**
+ * `tbd.svg` — the "still being finalized" window, shared by every section whose
+ * content isn't written yet.
+ *
+ * Its viewBox (309.75 x 155.25) is almost the settings one, but not quite, so
+ * it carries its own measurements rather than leaning on DEFAULT_CHROME. The
+ * artwork is inset from the viewBox on the left, hence the explicit
+ * `left`/`width` on the title bar — without them the drag strip would reach
+ * into empty space beside the window.
+ *
+ *   title bar (#fe7fc0)  x 0.63 -> 308.15, y 0 -> 30.75
+ *   minimize             x 264.32 -> 279.25, y 7.86 -> 22.79
+ *   close (X)            x 282.78 -> 297.71, y 7.86 -> 22.79
+ *
+ * The two button boxes below are deliberately larger than those painted glyphs,
+ * the same trick the organizer arrows use. This window is wide and short, so a
+ * box matching the artwork exactly renders about 17x17 CSS px on a phone — too
+ * small to tap. Grown to the title bar's height, and halfway into the gap
+ * between them, they reach roughly 20x30 instead. They overlap nothing: the
+ * glyphs stay put, only the invisible targets grow.
+ */
+export const TBD_CHROME: PopupChrome = {
+    titleBar: { left: 0.2, width: 99.28, top: 0, height: 19.81 },
+    minimize: { left: 84.75, top: 1.29, width: 5.84, height: 17.39 },
+    close: { left: 90.85, top: 1.29, width: 5.84, height: 17.39 },
+};
+
+/**
+ * Measured from `faq.svg` (viewBox 249 x 242.25).
+ *
+ * The title bar comes from the path box, so the strip covers the bar's 3D
+ * border as well as its blue face. Everything else was read off a 4x raster of
+ * the artwork rather than off path boxes: several paths here carry an
+ * off-canvas shadow copy that inflates their bounding box by a third, which
+ * would have put the question buttons on top of the answer panel.
+ *
+ *   title bar (#1700d1)  x 9.68 -> 248.19, y 2.36 -> 26.21
+ *   minimize             x 206.31 -> 221.27, y 5.93 -> 20.88
+ *   close (X)            x 224.81 -> 239.76, y 5.93 -> 20.88
+ */
+export const FAQ_CHROME: PopupChrome = {
+    titleBar: { left: 3.89, width: 95.79, top: 0.98, height: 9.85 },
+    minimize: { left: 82.86, top: 2.45, width: 6.01, height: 6.17 },
+    close: { left: 90.29, top: 2.45, width: 6.01, height: 6.17 },
+};
+
+/**
+ * The painted blue button faces are 7.74-7.84% tall, about 26 CSS px on a
+ * phone. Each box below is grown 1.2% at top and bottom — roughly 34px — which
+ * the gaps between buttons absorb while still leaving 1.7-2.8% of dead space,
+ * so a near miss activates nothing rather than the neighbour. Same reasoning as
+ * TBD_CHROME and the organizer arrows: the artwork does not move, only the
+ * invisible targets.
+ *
+ * Painted faces, for reference: left 8.84, width 34.04, tops at 22.50, 35.40,
+ * 47.47, 59.44 and 71.52.
+ */
+export const FAQ_PANEL: PopupFaq = {
+    questions: [
+        { left: 8.84, top: 21.3, width: 34.04, height: 10.14 },
+        { left: 8.84, top: 34.2, width: 34.04, height: 10.24 },
+        { left: 8.84, top: 46.27, width: 34.04, height: 10.24 },
+        { left: 8.84, top: 58.24, width: 34.04, height: 10.14 },
+        { left: 8.84, top: 70.32, width: 34.04, height: 10.14 },
+    ],
+    answer: { left: 46.18, top: 20.95, width: 44.98, height: 69.87 },
 };
 
 /**
@@ -181,6 +278,8 @@ export type PopupDef = {
     chrome?: PopupChrome;
     /** Set when the artwork is a template the app fills in — see PopupCarousel. */
     carousel?: PopupCarousel;
+    /** Set when the artwork is a question list the app answers — see PopupFaq. */
+    faq?: PopupFaq;
     /** Desktop-only starting position; mobile always centres. */
     placement?: Placement;
     /** Opens itself this many ms after the scene mounts. */
@@ -212,7 +311,7 @@ export const POPUPS: Record<string, PopupDef> = {
         id: 'schedule',
         src: '/popups/schedule.svg',
         title: 'Schedule',
-        aspect: 298.5 / 278.999983,
+        aspect: 298.5 / 279,
         chrome: SCHEDULE_CHROME,
     },
     organizers: {
@@ -222,6 +321,46 @@ export const POPUPS: Record<string, PopupDef> = {
         aspect: 303 / 305.25,
         chrome: ORGANIZERS_CHROME,
         carousel: ORGANIZERS_CAROUSEL,
+    },
+    faq: {
+        id: 'faq',
+        src: '/popups/faq.svg',
+        title: 'FAQs',
+        aspect: 249 / 242.25,
+        chrome: FAQ_CHROME,
+        faq: FAQ_PANEL,
+    },
+    /*
+     * Three windows, one picture. The artwork carries no title text, so the
+     * same file serves all three; they are separate entries rather than one
+     * shared `tbd` popup because `usePopups` keys by id — sharing one would
+     * mean clicking Sponsors merely raised the window Tracks had already
+     * opened, and a screen reader would hear the same dialog name three times.
+     *
+     * Replacing any of these with real content means pointing `src` at new
+     * artwork, re-measuring its chrome, and rewriting its entry in
+     * `data/popupContent.ts`.
+     */
+    tracks: {
+        id: 'tracks',
+        src: TBD_SRC,
+        title: 'Tracks',
+        aspect: TBD_ASPECT,
+        chrome: TBD_CHROME,
+    },
+    guide: {
+        id: 'guide',
+        src: TBD_SRC,
+        title: 'Hacker Guide',
+        aspect: TBD_ASPECT,
+        chrome: TBD_CHROME,
+    },
+    sponsors: {
+        id: 'sponsors',
+        src: TBD_SRC,
+        title: 'Sponsors',
+        aspect: TBD_ASPECT,
+        chrome: TBD_CHROME,
     },
     welcome: {
         id: 'welcome',

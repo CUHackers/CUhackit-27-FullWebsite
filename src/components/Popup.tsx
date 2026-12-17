@@ -1,7 +1,16 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from 'react';
+import { useEffect, useRef } from 'react';
+import type {
+    CSSProperties,
+    KeyboardEvent as ReactKeyboardEvent,
+    PointerEvent as ReactPointerEvent,
+    RefObject,
+} from 'react';
 import { chromeFor } from '../popups/registry';
 import type { Box, PopupDef } from '../popups/registry';
 import { useWindowDrag } from '../hooks/useWindowDrag';
+import { POPUP_CONTENT } from '../data/popupContent';
+import ContentBlocks from './ContentBlocks';
+import FaqPanel from './FaqPanel';
 import OrganizerCarousel from './OrganizerCarousel';
 import './Popup.css';
 
@@ -37,6 +46,32 @@ type Props = {
 const Popup = ({ def, x, y, offset, z, mobile, boundsRef, onClose, onFocus, onMove }: Props) => {
     const chrome = chromeFor(def);
     const drag = useWindowDrag({ boundsRef, onMove });
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    const content = POPUP_CONTENT[def.id];
+
+    /*
+     * Move focus into the window when it opens and hand it back when it closes.
+     *
+     * Without this a keyboard user activates an icon and nothing appears to
+     * happen: focus stays on the icon behind, several tab stops away from a
+     * window that is now covering the screen.
+     */
+    useEffect(() => {
+        const opener = document.activeElement as HTMLElement | null;
+        rootRef.current?.focus();
+        return () => {
+            // Only if the opener is still in the document — crossing the mobile
+            // breakpoint remounts the whole scene and discards it.
+            if (opener?.isConnected) opener.focus();
+        };
+    }, []);
+
+    /* Escape closes the focused window, as it would in a real desktop. */
+    const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        onClose();
+    };
 
     /*
      * Three positioning modes:
@@ -89,13 +124,30 @@ const Popup = ({ def, x, y, offset, z, mobile, boundsRef, onClose, onFocus, onMo
             style={{ ...position, zIndex: z + 10, aspectRatio: String(def.aspect) }}
             role="dialog"
             aria-label={def.title}
+            tabIndex={-1}
+            ref={rootRef}
             onPointerDown={onFocus}
+            onKeyDown={onKeyDown}
         >
             <img className="popup__art" src={def.src} alt="" draggable={false} />
+
+            {/*
+             * The artwork's words are vector paths inside that inert image, so
+             * this transcription is the only readable copy of them. First in the
+             * window, so it is what a screen reader reads on opening, before the
+             * minimize and close buttons.
+             */}
+            {content ? (
+                <div className="visually-hidden">
+                    <h2>{content.heading}</h2>
+                    <ContentBlocks blocks={content.blocks} />
+                </div>
+            ) : null}
 
             {/* Only for artwork that is a template — see PopupCarousel. Rendered
                 before the title bar and buttons so those keep their precedence. */}
             {def.carousel ? <OrganizerCarousel geometry={def.carousel} /> : null}
+            {def.faq ? <FaqPanel geometry={def.faq} /> : null}
 
             {/* Drag handle. Desktop only — omitted entirely on mobile so there is
                 nothing to grab. */}

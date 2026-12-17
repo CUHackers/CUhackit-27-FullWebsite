@@ -19,13 +19,24 @@ export type Organizer = {
 };
 
 /*
- * Placeholders, so the cycling is testable before the real list lands. Each one
- * is a flat colour tile with its number on it, which makes it obvious at a
- * glance that the photo changed with the text. Replace the whole array.
+ * The team, in the order the carousel steps through them.
+ *
+ * Portraits are cropped square and centred on the face before they land here —
+ * the frame is 1:1 and `object-fit: cover` would otherwise centre-crop a
+ * rectangular photo and cut the head. 512px is about 2.5x the frame's rendered
+ * size, so they stay sharp on a dense screen without carrying the originals.
  */
 export const ORGANIZERS: Organizer[] = [
-    { name: 'Placeholder One', title: 'Director', photo: '/organizers/placeholder-1.svg' },
-    { name: 'Placeholder Two', title: 'Logistics Lead', photo: '/organizers/placeholder-2.svg' },
-    { name: 'Placeholder Three', title: 'Design Lead', photo: '/organizers/placeholder-3.svg' },
-    { name: 'Placeholder Four', title: 'Sponsorship Lead', photo: '/organizers/placeholder-4.svg' },
+    { name: 'Hazel Torek', title: 'Co-Director', photo: '/organizers/hazel-torek.jpg' },
+    { name: 'Keely Hong', title: 'Co-Director', photo: '/organizers/keely-hong.jpg' },
+    { name: 'Jack Stinson', title: 'Logistics Lead', photo: '/organizers/jack-stinson.jpg' },
+    { name: 'Rohit Vummadi', title: 'Hacker Exp Co-Lead', photo: '/organizers/rohit-vummadi.jpg' },
+    {
+        name: 'Shatakshi Dixit',
+        title: 'Hacker Exp Co-Lead',
+        photo: '/organizers/shatakshi-dixit.jpg',
+    },
+    { name: 'Varun Sethi', title: 'Partnerships Lead', photo: '/organizers/varun-sethi.jpg' },
+    { name: 'Mia Yancey', title: 'Design Lead', photo: '/organizers/mia-yancey.jpg' },
+    { name: 'Rishi Patel', title: 'Finance Lead', photo: '/organizers/rishi-patel.jpg' },
 ];

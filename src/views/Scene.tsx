@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useIconDrag } from '../hooks/useIconDrag';
 import type { Cell, Positions } from '../hooks/useIconDrag';
 import { usePopups } from '../hooks/usePopups';
 import { POPUPS } from '../popups/registry';
+import {
+    EVENT_DATE_LONG,
+    EVENT_DATE_SHORT,
+    EVENT_NAME,
+    JUDGING_FORM_URL,
+    MAPS_URL,
+    MENTOR_FORM_URL,
+    PHOTO_ALBUM_URL,
+    REGISTER_URL,
+} from '../data/event';
 import Popup from '../components/Popup';
 import './Scene.css';
 
 /** Dropping an icon onto this one removes it from the desktop. */
 const TRASH_ID = 'trash';
-
-/** Shared Box folder — reached from both the Photos icon and the Video app. */
-const PHOTO_ALBUM_URL = 'https://clemson.box.com/s/5dy8u36ady26zpg9qi8mqufesdlb0wfc';
 
 /** Only used if the grid has not been laid out yet. */
 const FALLBACK = { cols: 6, rows: 5 };
@@ -58,7 +65,26 @@ const DESKTOP_ICONS: DesktopIcon[] = [
     },
     { id: 'photos', icon: 'pics', label: 'Photos', anchor: { left: 2, top: 1 }, url: PHOTO_ALBUM_URL },
     { id: 'contact', icon: 'contactUs', label: 'Contact Us', anchor: { left: 3, top: 1 }, popup: 'contact', scale: 1.1 },
-    { id: 'tracks', icon: 'tracks', label: 'Tracks', anchor: { left: 1, top: 2 } },
+    { id: 'tracks', icon: 'tracks', label: 'Tracks', anchor: { left: 1, top: 2 }, popup: 'tracks' },
+    /* The two forms sit beside Tracks, filling out the top-left cluster into a
+       tidy 3x2 block. Both are tall, narrow documents like the Hacker Guide, so
+       they take the same 1.15 to read at its weight. */
+    {
+        id: 'mentorform',
+        icon: 'mentorForm',
+        label: 'Mentor Form',
+        anchor: { left: 2, top: 2 },
+        url: MENTOR_FORM_URL,
+        scale: 1.15,
+    },
+    {
+        id: 'judgingform',
+        icon: 'judgingForm',
+        label: 'Judging Form',
+        anchor: { left: 3, top: 2 },
+        url: JUDGING_FORM_URL,
+        scale: 1.15,
+    },
 
     // Bottom-left stack, reading upward: Top Secret sits lowest.
     { id: 'about', icon: 'about', label: 'About', anchor: { left: 1, bottom: 3 }, popup: 'about' },
@@ -71,9 +97,7 @@ const DESKTOP_ICONS: DesktopIcon[] = [
         icon: 'registerHere',
         label: 'Register',
         anchor: { right: 1, top: 1 },
-        // TODO(CUhackit 27): this is still the Hello World 2026 MLH event.
-        // Replace with the CUhackit 27 event page once it is live.
-        url: 'https://events.mlh.com/events/14558-hello-world',
+        url: REGISTER_URL,
         scale: 1.15,
     },
     {
@@ -81,9 +105,7 @@ const DESKTOP_ICONS: DesktopIcon[] = [
         icon: 'location',
         label: 'Location',
         anchor: { right: 1, top: 2 },
-        // Maps' documented search endpoint, so the address resolves the same way
-        // it would if it were typed into Google Maps directly.
-        url: 'https://www.google.com/maps/search/?api=1&query=Humanities%20Hall%2C%20Strode%20Tower%2C%20Delta%20Epsilon%20Ct%2C%20Clemson%2C%20SC%2029634',
+        url: MAPS_URL,
     },
     {
         id: 'schedule',
@@ -93,10 +115,17 @@ const DESKTOP_ICONS: DesktopIcon[] = [
         popup: 'schedule',
         scale: 1.1,
     },
-    { id: 'guide', icon: 'hackerGuide', label: 'Hacker Guide', anchor: { right: 1, top: 4 }, scale: 1.15 },
+    {
+        id: 'guide',
+        icon: 'hackerGuide',
+        label: 'Hacker Guide',
+        anchor: { right: 1, top: 4 },
+        popup: 'guide',
+        scale: 1.15,
+    },
 
     // Bottom-right corner
-    { id: 'faq', icon: 'faq', label: 'FAQ', anchor: { right: 2, bottom: 1 } },
+    { id: 'faq', icon: 'faq', label: 'FAQ', anchor: { right: 2, bottom: 1 }, popup: 'faq' },
     { id: 'trash', icon: 'trash', label: 'Trash', anchor: { right: 1, bottom: 1 } },
 ];
 
@@ -109,6 +138,20 @@ const DESKTOP_ICONS: DesktopIcon[] = [
  */
 const anchorLine = (near: number | undefined, far: number | undefined) =>
     near ?? -(far ?? 1) - 1;
+
+/**
+ * What an item announces itself as.
+ *
+ * There is no visible caption on these icons, so this is the only name they
+ * have. It says what activating will do — including when it will do nothing,
+ * which is otherwise indistinguishable from the site being broken.
+ */
+const accessibleName = (item: { id: string; label: string; popup?: string; url?: string }) => {
+    if (item.id === TRASH_ID) return 'Trash. Drag an icon onto it to remove that icon.';
+    if (item.url) return `${item.label} (opens in a new tab)`;
+    if (item.popup) return item.label;
+    return `${item.label} (not available yet)`;
+};
 
 const clamp = (value: number, max: number) => Math.min(Math.max(value, 1), max);
 
@@ -169,7 +212,7 @@ const TRAY_LEFT: TrayIcon[] = [{ id: 'power', icon: 'power', label: 'Power' }];
 const TRAY_APPS: TrayIcon[] = [
     { id: 'video', icon: 'video', label: 'Video', url: PHOTO_ALBUM_URL },
     { id: 'mail', icon: 'mail', label: 'Mail' },
-    { id: 'sponsors', icon: 'diamond', label: 'Sponsors' },
+    { id: 'sponsors', icon: 'diamond', label: 'Sponsors', popup: 'sponsors' },
 ];
 
 /* Rendered in order, so Settings ends up furthest right. */
@@ -191,7 +234,8 @@ const TrayButton = ({
         className="desktop__tray-button"
         type="button"
         title={item.label}
-        aria-label={item.url ? `${item.label} (opens in a new tab)` : item.label}
+        aria-label={accessibleName(item)}
+        aria-disabled={item.popup || item.url ? undefined : true}
         onClick={item.popup || item.url ? () => onActivate(item) : undefined}
     >
         <img src={`/icons/${item.icon}.svg`} alt="" draggable={false} />
@@ -264,6 +308,27 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
         [open],
     );
 
+    /*
+     * Keyboard equivalent of the desktop's double-click.
+     *
+     * Desktop icons open on `onDoubleClick`, and a double-click is not something
+     * a keyboard can produce — a button's Enter/Space fires `click`, never
+     * `dblclick`. So every icon was focusable and inert to the keyboard. Only
+     * attached on desktop: mobile already has a real `onClick`, and both at once
+     * would activate twice.
+     */
+    const onActivateKey = useCallback(
+        (item: DesktopIcon) => {
+            if (mobile || (!item.popup && !item.url)) return undefined;
+            return (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                activate(item);
+            };
+        },
+        [activate, mobile],
+    );
+
     // Mobile is read-only: no handlers attached, so nothing can be moved or
     // dropped on the trash.
     const gridDragProps = mobile
@@ -274,10 +339,18 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
 
     return (
         <div className={mobile ? 'desktop desktop--mobile' : 'desktop'}>
-            <div className="desktop__surface" ref={surfaceRef}>
+            <main className="desktop__surface" ref={surfaceRef}>
+                {/* The page has no visible heading — the wallpaper carries the
+                    branding as a picture — so it needs one that is only spoken. */}
+                <h1 className="visually-hidden">{EVENT_NAME}</h1>
                 {/* Pointer capture is set on the button, so move/up still bubble
                     here even when the pointer outruns the icon. */}
-                <ul className="desktop__icons" ref={gridRef} {...gridDragProps}>
+                <ul
+                    className="desktop__icons"
+                    aria-label="Desktop icons"
+                    ref={gridRef}
+                    {...gridDragProps}
+                >
                     {visibleIcons.map((item) => {
                         const at = placed[item.id];
                         const isDragging = !mobile && drag?.id === item.id && drag.active;
@@ -311,9 +384,8 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
                                     className="desktop__icon"
                                     type="button"
                                     title={item.label}
-                                    aria-label={
-                                        item.url ? `${item.label} (opens in a new tab)` : item.label
-                                    }
+                                    aria-label={accessibleName(item)}
+                                    aria-disabled={item.popup || item.url ? undefined : true}
                                     onPointerDown={
                                         mobile ? undefined : (event) => onPointerDown(event, item.id)
                                     }
@@ -326,6 +398,10 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
                                     onClick={
                                         mobile && (item.popup || item.url) ? () => activate(item) : undefined
                                     }
+                                    /* A double-click cannot be typed. Without this the
+                                       whole desktop is unreachable by keyboard: every
+                                       icon takes focus and then does nothing. */
+                                    onKeyDown={onActivateKey(item)}
                                     onDragStart={(event) => event.preventDefault()}
                                 >
                                     <img
@@ -363,9 +439,9 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
                         />
                     );
                 })}
-            </div>
+            </main>
 
-            <div className="desktop__taskbar">
+            <div className="desktop__taskbar" role="toolbar" aria-label="Taskbar">
                 <div className="desktop__tray">
                     {TRAY_LEFT.map((item) => (
                         <TrayButton key={item.id} item={item} onActivate={activate} />
@@ -382,7 +458,12 @@ const Scene = ({ mobile = false }: { mobile?: boolean }) => {
                     {TRAY_RIGHT.map((item) => (
                         <TrayButton key={item.id} item={item} onActivate={activate} />
                     ))}
-                    <span className="desktop__date">02/20/2027</span>
+                    {/* The digits are a picture of a clock readout; spoken, they
+                        are nine separate numbers. Announce the date instead. */}
+                    <span className="desktop__date" aria-hidden="true">
+                        {EVENT_DATE_SHORT}
+                    </span>
+                    <span className="visually-hidden">Event date: {EVENT_DATE_LONG}</span>
                 </div>
             </div>
         </div>

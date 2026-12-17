@@ -1,9 +1,13 @@
-# Hello World 2026
+# CUhackit 27
 
-Website for the Hello World 2026 hackathon (Clemson, 08/29/2026). The whole site
+Website for the CUhackit 27 hackathon (Clemson, 02/20/2027). The whole site
 is a **simulated retro desktop OS**: a wallpaper, a grid of draggable app icons,
 a taskbar, and draggable popup windows. There is one route and the page never
 scrolls.
+
+The site was built for Hello World 2026 and repurposed for CUhackit 27; some
+artwork still carries the old event's details. See
+[What still needs doing](#what-still-needs-doing).
 
 Stack: Vite 7, React 19, TypeScript 5.9, React Router 7, SVGO 4. No CSS
 framework, no state library, no tests.
@@ -30,9 +34,10 @@ desktop preview pane.
 
 ```
 main.tsx → App.tsx (BrowserRouter, single "/" route)
-         → pages/HomePage.tsx          picks a view via useIsMobile()
-             ├─ views/DesktopView.tsx  → <Scene />          (≥ 820px wide)
-             └─ views/MobileView.tsx   → <Scene mobile />   (< 820px wide)
+         → pages/HomePage.tsx          skip link, then picks a view
+             ├─ components/TextVersion.tsx  → plain document (when switched on)
+             ├─ views/DesktopView.tsx       → <Scene />        (≥ 820px wide)
+             └─ views/MobileView.tsx        → <Scene mobile /> (< 820px wide)
 
 views/Scene.tsx  ← almost everything lives here
   ├─ .desktop__surface   wallpaper + icon grid + popup layer
@@ -51,8 +56,17 @@ views/Scene.tsx  ← almost everything lives here
 | `src/hooks/usePopups.ts` | Open windows, positions, z-order, cascade |
 | `src/hooks/useWindowDrag.ts` | Free-form title-bar dragging with edge clamping |
 | `src/hooks/useIsMobile.ts` | `MOBILE_BREAKPOINT = 820`, via `matchMedia` + `useSyncExternalStore` |
-| `src/index.css` | Reset, theme tokens, locked-viewport shell |
-| `index.html` | Viewport meta (zoom disabled), Inter + VT323 fonts, favicon |
+| `src/data/event.ts` | **Single source of truth for event facts** — name, date, venue, links. Change them here, not in a component. |
+| `src/data/organizers.ts` | `ORGANIZERS` — the carousel's name/title/photo list |
+| `src/data/faq.ts` | `FAQ` — the five questions and their answers |
+| `src/data/popupContent.ts` | **Transcriptions of the popup artwork** (see [Accessibility](#accessibility)) plus `UNAVAILABLE_LABELS` |
+| `src/components/OrganizerCarousel.tsx` | The Organizers popup's cycling name, title and portrait |
+| `src/components/FaqPanel.tsx` | The FAQ popup's question buttons and answer panel |
+| `src/components/TextVersion.tsx` / `.css` | The accessible plain-document version of the whole site |
+| `src/components/ContentBlocks.tsx` | Renders `popupContent` blocks, shared by the hidden copy and the text version |
+| `src/hooks/useTextVersion.ts` | Text-version on/off, persisted in `localStorage`; lifts the viewport zoom lock |
+| `src/index.css` | Reset, theme tokens, locked-viewport shell, `.visually-hidden` |
+| `index.html` | Viewport meta (zoom disabled), link-preview metadata, Inter + VT323 fonts, favicon |
 | `svgo.config.js` | SVGO settings — read its comment before changing it |
 
 `DesktopView`/`MobileView` are three-line wrappers. Both form factors render the
@@ -68,25 +82,28 @@ Taskbar buttons act on a **single click** on both. An item has either a `popup`
 
 | Item | Where | Starting anchor | Action |
 | --- | --- | --- | --- |
-| Organizers | desktop | left 1, top 1 | — |
+| Organizers | desktop | left 1, top 1 | popup `organizers` (cycling carousel) |
 | Photos | desktop | left 2, top 1 | url → Box album (`PHOTO_ALBUM_URL`) |
 | Contact Us | desktop | left 3, top 1 | popup `contact` |
-| Tracks | desktop | left 1, top 2 | — |
+| Tracks | desktop | left 1, top 2 | popup `tracks` (TBD artwork) |
+| Mentor Form | desktop | left 2, top 2 | url → mentor interest form (`MENTOR_FORM_URL`) |
+| Judging Form | desktop | left 3, top 2 | url → judge interest form (`JUDGING_FORM_URL`) |
 | About | desktop | left 1, bottom 3 | popup `about` |
 | Rules | desktop | left 1, bottom 2 | — |
 | Top Secret | desktop | left 1, bottom 1 | — |
-| Register | desktop | right 1, top 1 | url → MLH event page |
+| Register | desktop | right 1, top 1 | url → participant registration form (`REGISTER_URL`) |
 | Location | desktop | right 1, top 2 | url → Google Maps search |
 | Schedule | desktop | right 1, top 3 | popup `schedule` |
-| Hacker Guide | desktop | right 1, top 4 | — |
-| FAQ | desktop | right 2, bottom 1 | — |
+| Hacker Guide | desktop | right 1, top 4 | popup `guide` (TBD artwork) |
+| FAQ | desktop | right 2, bottom 1 | popup `faq` (five questions, one answer panel) |
 | Trash | desktop | right 1, bottom 1 | drop target: deletes icons dropped on it |
 | Power | taskbar left | — | — |
 | Video | taskbar apps | — | url → Box album (same as Photos) |
-| Mail, Sponsors | taskbar apps | — | — |
+| Mail | taskbar apps | — | — |
+| Sponsors | taskbar apps | — | popup `sponsors` (TBD artwork) |
 | Volume | taskbar right | — | — |
 | Settings | taskbar right | — | popup `settings` |
-| 08/29/2026 | taskbar far right | — | static text, VT323 |
+| 02/20/2027 | taskbar far right | — | static text, VT323 (`EVENT_DATE_SHORT`) |
 | Welcome | — | — | popup `welcome`, **auto-opens 3s after mount** |
 
 ## The icon grid
@@ -165,6 +182,41 @@ updaters stay pure under StrictMode.
 **Dragging** (`useWindowDrag`) clamps so at least 48px of the window — including
 its title bar — always stays inside the surface.
 
+## Accessibility
+
+The artwork is the problem: **every popup's copy is baked into its SVG as vector
+paths**, so there is not a single `<text>` node in `public/popups`. A screen
+reader reaching one of these windows finds an empty frame. Two things close that
+gap.
+
+**1. Transcriptions.** `src/data/popupContent.ts` holds a written version of each
+popup's artwork. `Popup.tsx` renders it inside a `.visually-hidden` block, so the
+simulated desktop reads correctly in place.
+
+> **These must be kept in step with the artwork.** Re-export a popup with new
+> wording and the transcription has to change with it, or assistive tech will
+> confidently report the old copy. Nothing automated catches this.
+
+**2. The text version.** The first focusable element on the page is a skip link
+("Switch to the text version of this site"). It swaps the whole desktop for an
+ordinary scrolling document built from the same data — `event.ts`, `organizers.ts`
+and `popupContent.ts` — so the two can't disagree. The choice persists in
+`localStorage` under `cuhackit:text-version`.
+
+Also worth knowing:
+
+- **Icons open on double-click, which a keyboard cannot produce.** `Scene.tsx`
+  carries an explicit Enter/Space handler for this; don't remove it assuming the
+  click handler covers it.
+- Opening a popup moves focus into it; Escape closes it and focus returns to the
+  icon that opened it.
+- The text version lifts the viewport's `user-scalable=no` (WCAG 1.4.4) and
+  restores it on exit. The desktop keeps the lock, since it is a simulated OS.
+- Inert items are listed in `UNAVAILABLE_LABELS` so they announce as
+  "(not available yet)" and appear under "Not published yet" in the text version.
+  **Add an entry whenever you add an inert item**, and remove it when you wire
+  one up.
+
 ## Recipes
 
 ### Add a popup
@@ -224,10 +276,13 @@ that by eye. Clipping only kicks in above ~1.37×.
 
 | Asset | Notes |
 | --- | --- |
-| `public/icons/*.svg` | Normalized viewBoxes (see recipe), then SVGO'd. `camera.svg` is unused. |
-| `public/popups/*.svg` | SVGO'd. `about.svg` is **~1.1MB** (1,142 dither paths) — the heaviest asset by far. |
+| `public/icons/*.svg` | Normalized viewBoxes (see recipe), then SVGO'd. Every one is referenced by `DESKTOP_ICONS` or a `TRAY_*` array. |
+| `public/popups/*.svg` | SVGO'd. `about.svg` is **968KB** (126 dither paths plus an embedded JPEG) — 46% of `public/` and 5× the next largest. `tbd.svg` is drawn by three popups at once. |
+| `public/organizers/*.svg` | Carousel portraits. Currently four generated placeholders. |
+| `public/popups/faq.svg` | The artwork paints its five buttons' labels, so the real question wording lives in `data/faq.ts`, not on the buttons. |
 | `public/wallpaper.webp` | 5054×3092, cropped from the designer's export to remove a cyan bar and white strip. Its field colour is exactly `--bg` (`#1c1a2f`), so letterboxing is invisible. Desktop `75% auto`, mobile `contain`. |
 | `public/favicon.png` | 128×128 crop of the wallpaper's logo mark. |
+| `public/og.png` | 1200×630 link-preview card, the wallpaper centre-cropped. Referenced by the `og:image` in `index.html`. |
 
 **The `viewBox` is load-bearing.** Icon framing and every popup hit area are
 percentages of it. SVGO 4 no longer strips it by default, but re-check after any
@@ -256,11 +311,12 @@ Any pane that must scroll internally should use the `.scrollable` utility in
 
 Defined on `:root` in `src/index.css`:
 
-- In use: `--bg` (`#1c1a2f`), `--ink`, `--taskbar-bg` (`#6ac9cd`), `--taskbar-ink`
-  (`#1c1a2f`, 8.76:1 on the taskbar), `--taskbar-border`, `--taskbar-h` (64px;
-  52px on mobile — the grid's cell size reads this).
-- **Unused leftovers:** `--surface`, `--muted`, `--accent`, `--border`,
-  `--mobile-bar-h`.
+- The desktop uses `--bg` (`#1c1a2f`), `--ink`, `--taskbar-bg` (`#6ac9cd`),
+  `--taskbar-ink` (`#1c1a2f`, 8.76:1 on the taskbar), `--taskbar-border`, and
+  `--taskbar-h` (64px; 52px on mobile — the grid's cell size reads this).
+- The text version uses `--muted`, `--accent` and `--border`. They are set here
+  rather than in `TextVersion.css` so the whole palette stays in one place.
+- `--surface` and `--mobile-bar-h` were unused leftovers and have been removed.
 
 Fonts: Inter (UI) and VT323 (the pixel-font date), both from Google Fonts.
 
@@ -289,9 +345,54 @@ browser pane. That environment has quirks that produce false failures:
   blocker rejects it. Stub `window.open` to capture its arguments instead.
 - **The console buffer keeps stale HMR errors** across reloads. Confirm "zero
   errors" in a freshly created tab.
-- There is no image tooling on this Windows machine. `convert` on PATH is
-  **`C:\Windows\System32\convert.exe` (the FAT→NTFS volume converter) — never run
-  it.** Image crops were done via canvas in the browser.
+- **No ImageMagick / `sharp` in this checkout.** Crops, pixel scans and asset
+  measurement were done by rendering in headless Chrome
+  (`--headless --allow-file-access-from-files --screenshot`) and reading the
+  result, or via canvas in the browser. On Windows machines, note that `convert`
+  on PATH is `C:\Windows\System32\convert.exe`, the FAT→NTFS volume converter
+  — never run it.
+
+## What still needs doing
+
+The site was built for Hello World 2026. The code has been repurposed for
+CUhackit 27, but some of it is waiting on content that doesn't exist yet.
+
+**Live-facing and wrong:**
+
+- **The three Google Forms turn a signed-out visitor away.** Register, Mentor
+  Form and Judging Form all point at real forms now, but as of 17 December 2026
+  each one redirects an anonymous visitor to a Google sign-in page instead of
+  the form. Anyone without a Google account, or outside whichever organization
+  the forms are restricted to, cannot respond. Fix it in Forms' own sharing
+  settings; nothing in this repo can.
+- **The site calls the event a single day; the schedule now runs two.** The
+  artwork runs 10am Saturday to 2:30pm Sunday, but `EVENT_DATE_LONG` in
+  `data/event.ts` says "Saturday, 20 February 2027" and the taskbar prints
+  `02/20/2027`. Decide whether the event is billed as one date or a weekend,
+  then make the two agree.
+
+**Waiting on content:**
+
+- **The organizer carousel runs on four placeholders.** Swap the array in
+  `src/data/organizers.ts` and drop ~400×400 square portraits into
+  `public/organizers/`. The frame is square and crops rather than squashes.
+- **Three sections show the "still being finalized" window** rather than real
+  content: Tracks, Hacker Guide and Sponsors. They share `tbd.svg`; see
+  `POPUPS` in `popups/registry.ts` for what replacing one involves.
+- **The FAQ runs on placeholder questions.** The window and its five buttons
+  work; the wording is stubbed in `data/faq.ts` and is a straight swap.
+- **Three inert items** have no content and no window at all: Rules and Top
+  Secret on the desktop, plus Mail in the taskbar. They degrade honestly (see
+  [Accessibility](#accessibility)). Power and Volume are OS furniture and are
+  meant to stay inert.
+
+**Before launch:**
+
+- **`og:image` is a relative path.** Discord, Slack and iMessage resolve it;
+  Facebook does not. Once the site has a domain, make it absolute and add a
+  matching `og:url`.
+- **`index.html`'s link-preview copy repeats `event.ts` by hand**, because a
+  static HTML file can't import TypeScript. Change one and change the other.
 
 ## Known issues and follow-ups
 
@@ -300,15 +401,15 @@ browser pane. That environment has quirks that produce false failures:
 - **Mobile popup buttons** are ~21–25px wide (vertically extended to ~41–45px);
   the artwork places them too close together to widen further without overlap.
 - **No keyboard way to move icons**; dragging is pointer-only.
-- **Asset weight:** `about.svg` ~1.1MB, `power.svg` ~138KB. Re-exporting those
+- **Asset weight:** `about.svg` 968KB, `power.svg` ~138KB. Re-exporting those
   with flat fills/patterns instead of per-pixel paths would cut them sharply.
 - The date in the taskbar is hard-coded text, not a clock.
-- **Dead code:** `components/ScrollToTop.tsx` (the page can't scroll),
-  `.scrollable`, the unused tokens above, `camera.svg`, and `isDragging` returned
-  by `useWindowDrag`. React Router is in use for a single route.
+- **Dead code:** `.scrollable` and `isDragging` returned by `useWindowDrag`.
+  React Router is in use for a single route.
 - `npm audit` flags a React Router advisory that applies only to RSC mode, which
   this SPA doesn't use.
-- The repository has no commits yet.
+- **No tests, no CI, no deploy config.** There is no `test` script, no
+  `.github/`, and no host configuration.
 
 ## Conventions
 

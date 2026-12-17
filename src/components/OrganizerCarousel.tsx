@@ -10,6 +10,25 @@ const pct = (box: Box): CSSProperties => ({
     height: `${box.height}%`,
 });
 
+/** VT323 is monospace and advances exactly 0.4em per character. */
+const ADVANCE = 0.4;
+
+/**
+ * A box plus the largest font that still fits `text` inside it.
+ *
+ * Because the font is monospace, the fitting size is arithmetic — n characters
+ * need `n * 0.4em`, so the band's own width divided by that is the cap. The CSS
+ * takes the smaller of this and the design size, which means ordinary names and
+ * roles render at the size the mockup specifies and only unusually long ones are
+ * scaled back. Worth doing in numbers rather than by measuring the rendered text:
+ * nothing then depends on layout, fonts or a resize notification having happened.
+ */
+const fitted = (box: Box, text: string): CSSProperties =>
+    ({
+        ...pct(box),
+        '--popup-fit-font': `${(box.width / (ADVANCE * Math.max(text.length, 1))).toFixed(2)}cqw`,
+    }) as CSSProperties;
+
 /**
  * The live content of the "Meet the Organizers" window.
  *
@@ -73,10 +92,16 @@ const OrganizerCarousel = ({ geometry }: { geometry: PopupCarousel }) => {
             {/* Announced as one unit, so a screen reader reads the new name and
                 role together rather than twice per step. */}
             <div aria-live="polite">
-                <div className="popup__carousel-name" style={pct(geometry.name)}>
+                <div
+                    className="popup__carousel-name"
+                    style={fitted(geometry.name, organizer.name)}
+                >
                     {organizer.name}
                 </div>
-                <div className="popup__carousel-title" style={pct(geometry.title)}>
+                <div
+                    className="popup__carousel-title"
+                    style={fitted(geometry.title, organizer.title)}
+                >
                     {organizer.title}
                 </div>
             </div>

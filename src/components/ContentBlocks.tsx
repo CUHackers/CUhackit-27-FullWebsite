@@ -1,0 +1,45 @@
+import type { ContentBlock } from '../data/popupContent';
+
+/**
+ * Renders transcribed artwork as ordinary semantic HTML.
+ *
+ * Shared by the two places the transcriptions surface: visibly in the text
+ * version, and hidden inside each popup so the desktop itself is readable. One
+ * renderer so the two can never describe the same artwork differently.
+ */
+const ContentBlocks = ({ blocks }: { blocks: readonly ContentBlock[] }) => (
+    <>
+        {blocks.map((block, index) => {
+            if (block.kind === 'paragraph') return <p key={index}>{block.text}</p>;
+
+            if (block.kind === 'list')
+                return (
+                    <ul key={index}>
+                        {block.items.map((item) => (
+                            <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+                );
+
+            if (block.kind === 'image')
+                return (
+                    <p className="textv__note" key={index}>
+                        Image: {block.describedAs}
+                    </p>
+                );
+
+            return (
+                <dl className="textv__pairs" key={index}>
+                    {block.items.map((pair, i) => (
+                        <div className="textv__pair" key={`${pair.term}-${i}`}>
+                            <dt>{pair.term}</dt>
+                            <dd>{pair.detail}</dd>
+                        </div>
+                    ))}
+                </dl>
+            );
+        })}
+    </>
+);
+
+export default ContentBlocks;

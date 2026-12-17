@@ -124,16 +124,30 @@
   -webkit-user-select: none;
 }
 
-/* Sized against the window, not the page, so they track the responsive width.
-   Colours are the artwork's own: the title bar's yellow and its white. */
+/*
+ * Sized against the window, not the page, so they track the responsive width.
+ *
+ * 10.7cqw matches the mockup: its lettering is 6% of the window width tall, and
+ * VT323 only inks 0.56 of its font-size, so the size has to be a good deal
+ * larger than the ink it draws. Both bands use the same size — in the mockup the
+ * name and the role are the same height, the role only *looks* bigger because it
+ * is the longer word.
+ *
+ * Colours are the artwork's own: the title bar's yellow, and its white.
+ */
+.popup__carousel-name,
+.popup__carousel-title {
+  /* The design size, unless the string is long enough to need shrinking — see
+     `fitted()` in OrganizerCarousel.tsx, which supplies the cap. */
+  font-size: min(10.7cqw, var(--popup-fit-font, 10.7cqw));
+}
+
 .popup__carousel-name {
   color: #ffd44b;
-  font-size: 4.8cqw;
 }
 
 .popup__carousel-title {
   color: #fff;
-  font-size: 5.8cqw;
 }
 
 /* Invisible, like the window buttons — the chevrons are painted into the SVG.
@@ -152,6 +166,73 @@
 .popup__carousel-arrow:focus-visible {
   outline: 2px solid var(--taskbar-bg);
   outline-offset: 1px;
+}
+
+/* ===================================================================== */
+/* FAQs                                                                  */
+/* ===================================================================== */
+
+.popup__faq {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/*
+ * Invisible, like the window buttons — the artwork paints the blue faces and
+ * their labels. The box is grown slightly past the painted face (see
+ * FAQ_PANEL), so nothing is drawn here that could fall out of step with it.
+ */
+.popup__faq-button {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.popup__faq-button:focus-visible {
+  outline: 2px solid var(--taskbar-bg);
+  outline-offset: 1px;
+}
+
+/*
+ * The artwork gives the buttons no pressed state, so the selected one gets a
+ * ring of its own. Inset rather than outset: the faces nearly touch, and an
+ * outer ring would crowd its neighbours.
+ */
+.popup__faq-button[aria-pressed='true'] {
+  outline: 2px solid #1700d1;
+  outline-offset: -4px;
+}
+
+/*
+ * The tan panel. The artwork paints it empty, so the text sits straight on it;
+ * padding keeps the words off the painted border, and scrolling handles an
+ * answer longer than the panel rather than letting it spill over the frame.
+ */
+.popup__faq-answer {
+  position: absolute;
+  overflow-y: auto;
+  padding: 3.2% 4%;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: 4.6cqw;
+  line-height: 1.15;
+  color: #1a1a1a;
+  text-align: left;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+
+.popup__faq-question {
+  margin: 0 0 0.45em;
+  color: #1700d1;
+}
+
+.popup__faq-text {
+  margin: 0;
 }
 
 /* ===================================================================== */
@@ -175,4 +256,10 @@
   content: '';
   position: absolute;
   inset: -12px -2px;
+}
+
+/* The panel is proportionally the same on mobile, but the pixel font gets hard
+   to read below ~15px, so the answer steps up a little. */
+.desktop--mobile .popup__faq-answer {
+  font-size: 5cqw;
 }
