@@ -130,7 +130,8 @@
   outline-offset: 2px;
 }
 
-.textv ul {
+.textv ul,
+.textv ol {
   margin: 0 0 14px;
   padding-left: 1.25em;
 }

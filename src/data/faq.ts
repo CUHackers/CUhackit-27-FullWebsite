@@ -21,28 +21,29 @@ export type FaqEntry = {
 };
 
 /**
- * Placeholders. Replacing them is this file only — nothing else needs to
- * change, because the geometry is keyed by position rather than by content.
+ * The real questions, as the team wrote them, with light edits: "complementary"
+ * corrected to "complimentary", a couple of phrasings smoothed, and the longest
+ * answer tightened so it fits the panel without scrolling.
  */
 export const FAQ: FaqEntry[] = [
     {
-        question: 'Placeholder question one',
-        answer: 'This answer has not been written yet. Replace it in src/data/faq.ts.',
+        question: 'How much does it cost to attend CUhackit?',
+        answer: 'Nothing! CUhackit is completely free, with complimentary meals, swag, and prizes all included!',
     },
     {
-        question: 'Placeholder question two',
-        answer: 'This answer has not been written yet. Replace it in src/data/faq.ts.',
+        question: 'How many people can be in a team?',
+        answer: 'Teams can be two to four people, though we recommend a full team of four!',
     },
     {
-        question: 'Placeholder question three',
-        answer: 'This answer has not been written yet. Replace it in src/data/faq.ts.',
+        question: "What if I don't have a team?",
+        answer: 'Don\'t worry! We run a Team Formation activity so everyone gets the chance to work with a group!',
     },
     {
-        question: 'Placeholder question four',
-        answer: 'This answer has not been written yet. Replace it in src/data/faq.ts.',
+        question: 'Do I need to stay the entire time?',
+        answer: 'You must attend the Opening and Closing Ceremonies and judging. We strongly recommend staying the whole time to make the most of what we have planned!',
     },
     {
-        question: 'Placeholder question five',
-        answer: 'This answer has not been written yet. Replace it in src/data/faq.ts.',
+        question: 'How will I know what to create?',
+        answer: 'We announce tracks to give you a general idea of what to build, plus sponsor challenges to help guide your project!',
     },
 ];

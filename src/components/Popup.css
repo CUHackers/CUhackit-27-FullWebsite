@@ -169,10 +169,10 @@
 }
 
 /* ===================================================================== */
-/* FAQs                                                                  */
+/* Pickers (FAQs, Rules)                                                 */
 /* ===================================================================== */
 
-.popup__faq {
+.popup__picker {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -181,9 +181,9 @@
 /*
  * Invisible, like the window buttons — the artwork paints the blue faces and
  * their labels. The box is grown slightly past the painted face (see
- * FAQ_PANEL), so nothing is drawn here that could fall out of step with it.
+ * FAQ_PANEL / RULES_PANEL), so nothing is drawn here that could fall out of step with it.
  */
-.popup__faq-button {
+.popup__picker-button {
   position: absolute;
   padding: 0;
   border: none;
@@ -193,19 +193,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.popup__faq-button:focus-visible {
+.popup__picker-button:focus-visible {
   outline: 2px solid var(--taskbar-bg);
   outline-offset: 1px;
-}
-
-/*
- * The artwork gives the buttons no pressed state, so the selected one gets a
- * ring of its own. Inset rather than outset: the faces nearly touch, and an
- * outer ring would crowd its neighbours.
- */
-.popup__faq-button[aria-pressed='true'] {
-  outline: 2px solid #1700d1;
-  outline-offset: -4px;
 }
 
 /*
@@ -213,7 +203,7 @@
  * padding keeps the words off the painted border, and scrolling handles an
  * answer longer than the panel rather than letting it spill over the frame.
  */
-.popup__faq-answer {
+.popup__picker-panel {
   position: absolute;
   overflow-y: auto;
   padding: 3.2% 4%;
@@ -226,12 +216,14 @@
   overscroll-behavior: contain;
 }
 
-.popup__faq-question {
+/* Each window sets its own heading colour from the registry — the FAQ's blue,
+   the Rules window's dark orange — since the panel is tan in both. */
+.popup__picker-heading {
   margin: 0 0 0.45em;
-  color: #1700d1;
+  color: var(--popup-picker-heading, #1700d1);
 }
 
-.popup__faq-text {
+.popup__picker-text {
   margin: 0;
 }
 
@@ -258,8 +250,8 @@
   inset: -12px -2px;
 }
 
-/* The panel is proportionally the same on mobile, but the pixel font gets hard
-   to read below ~15px, so the answer steps up a little. */
-.desktop--mobile .popup__faq-answer {
-  font-size: 5cqw;
-}
+/*
+ * No mobile override for the panel's font. The popup is 345px wide there
+ * against 348px on the desktop, so the container query already gives the same
+ * size — an earlier bump to 5cqw only made the longest answer overflow.
+ */

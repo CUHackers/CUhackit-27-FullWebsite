@@ -33,10 +33,10 @@ export type PopupContent = {
 /*
  * Keyed by popup id, matching POPUPS in popups/registry.ts.
  *
- * `organizers` and `faq` are deliberately absent: those popups' artwork is a
- * template and their content is already real text in the DOM
- * (components/OrganizerCarousel, components/FaqPanel), so transcribing it here
- * would duplicate it and could drift.
+ * `organizers`, `faq` and `rules` are deliberately absent: those popups'
+ * artwork is a template and their content is already real text in the DOM
+ * (components/OrganizerCarousel, components/PickerPanel), so transcribing it
+ * here would duplicate it and could drift.
  */
 /**
  * The three TBD windows all draw the same artwork, so they all say the same
@@ -159,7 +159,5 @@ export const POPUP_CONTENT: Record<string, PopupContent> = {
  * and the text version lists them so the absence is explained, not silent.
  */
 export const UNAVAILABLE_LABELS: Record<string, string> = {
-    rules: 'Rules',
-    topsecret: 'Top Secret',
     mail: 'Mail',
 };

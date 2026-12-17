@@ -86,10 +86,18 @@ const DESKTOP_ICONS: DesktopIcon[] = [
         scale: 1.15,
     },
 
-    // Bottom-left stack, reading upward: Top Secret sits lowest.
-    { id: 'about', icon: 'about', label: 'About', anchor: { left: 1, bottom: 3 }, popup: 'about' },
-    { id: 'rules', icon: 'rules', label: 'Rules', anchor: { left: 1, bottom: 2 } },
-    { id: 'topsecret', icon: 'topSecret', label: 'Top Secret', anchor: { left: 1, bottom: 1 } },
+    // Bottom-left stack, reading upward.
+    { id: 'about', icon: 'about', label: 'About', anchor: { left: 1, bottom: 2 }, popup: 'about' },
+    { id: 'rules', icon: 'rules', label: 'Rules', anchor: { left: 1, bottom: 1 }, popup: 'rules' },
+    /*
+     * Top Secret is held back until nearer the event — see "What still needs
+     * doing" in the README. Uncommenting this line is the whole job: the
+     * artwork is still in public/icons/topSecret.svg, and bottom 3 is free, so
+     * it returns to the top of this stack rather than landing on Rules. If it
+     * comes back inert, add it to UNAVAILABLE_LABELS in data/popupContent.ts
+     * too, so the text version keeps saying so.
+     */
+    // { id: 'topsecret', icon: 'topSecret', label: 'Top Secret', anchor: { left: 1, bottom: 3 } },
 
     // Right-hand stack, pinned to the last column
     {

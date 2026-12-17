@@ -59,9 +59,10 @@ views/Scene.tsx  ← almost everything lives here
 | `src/data/event.ts` | **Single source of truth for event facts** — name, date, venue, links. Change them here, not in a component. |
 | `src/data/organizers.ts` | `ORGANIZERS` — the carousel's name/title/photo list |
 | `src/data/faq.ts` | `FAQ` — the five questions and their answers |
+| `src/data/rules.ts` | `RULES` — the five rules |
 | `src/data/popupContent.ts` | **Transcriptions of the popup artwork** (see [Accessibility](#accessibility)) plus `UNAVAILABLE_LABELS` |
 | `src/components/OrganizerCarousel.tsx` | The Organizers popup's cycling name, title and portrait |
-| `src/components/FaqPanel.tsx` | The FAQ popup's question buttons and answer panel |
+| `src/components/PickerPanel.tsx` | The button-list windows (FAQs, Rules): buttons plus the panel they fill |
 | `src/components/TextVersion.tsx` / `.css` | The accessible plain-document version of the whole site |
 | `src/components/ContentBlocks.tsx` | Renders `popupContent` blocks, shared by the hidden copy and the text version |
 | `src/hooks/useTextVersion.ts` | Text-version on/off, persisted in `localStorage`; lifts the viewport zoom lock |
@@ -88,9 +89,9 @@ Taskbar buttons act on a **single click** on both. An item has either a `popup`
 | Tracks | desktop | left 1, top 2 | popup `tracks` (TBD artwork) |
 | Mentor Form | desktop | left 2, top 2 | url → mentor interest form (`MENTOR_FORM_URL`) |
 | Judging Form | desktop | left 3, top 2 | url → judge interest form (`JUDGING_FORM_URL`) |
-| About | desktop | left 1, bottom 3 | popup `about` |
-| Rules | desktop | left 1, bottom 2 | — |
-| Top Secret | desktop | left 1, bottom 1 | — |
+| About | desktop | left 1, bottom 2 | popup `about` |
+| Rules | desktop | left 1, bottom 1 | popup `rules` (five rules, one panel) |
+| ~~Top Secret~~ | desktop | left 1, bottom 3 | commented out until nearer the event |
 | Register | desktop | right 1, top 1 | url → participant registration form (`REGISTER_URL`) |
 | Location | desktop | right 1, top 2 | url → Google Maps search |
 | Schedule | desktop | right 1, top 3 | popup `schedule` |
@@ -278,8 +279,8 @@ that by eye. Clipping only kicks in above ~1.37×.
 | --- | --- |
 | `public/icons/*.svg` | Normalized viewBoxes (see recipe), then SVGO'd. Every one is referenced by `DESKTOP_ICONS` or a `TRAY_*` array. |
 | `public/popups/*.svg` | SVGO'd. `about.svg` is **968KB** (126 dither paths plus an embedded JPEG) — 46% of `public/` and 5× the next largest. `tbd.svg` is drawn by three popups at once. |
-| `public/organizers/*.svg` | Carousel portraits. Currently four generated placeholders. |
-| `public/popups/faq.svg` | The artwork paints its five buttons' labels, so the real question wording lives in `data/faq.ts`, not on the buttons. |
+| `public/organizers/*.jpg` | Carousel portraits — eight, 512x512, cropped square and centred on the face. The frame is 1:1 and crops rather than squashes, so square in means square out. |
+| `public/popups/faq.svg`, `rules.svg` | Both paint their five buttons' labels, so the real wording lives in `data/faq.ts` and `data/rules.ts`, not on the buttons. |
 | `public/wallpaper.webp` | 5054×3092, cropped from the designer's export to remove a cyan bar and white strip. Its field colour is exactly `--bg` (`#1c1a2f`), so letterboxing is invisible. Desktop `75% auto`, mobile `contain`. |
 | `public/favicon.png` | 128×128 crop of the wallpaper's logo mark. |
 | `public/og.png` | 1200×630 link-preview card, the wallpaper centre-cropped. Referenced by the `og:image` in `index.html`. |
@@ -373,16 +374,19 @@ CUhackit 27, but some of it is waiting on content that doesn't exist yet.
 
 **Waiting on content:**
 
-- **The organizer carousel runs on four placeholders.** Swap the array in
-  `src/data/organizers.ts` and drop ~400×400 square portraits into
-  `public/organizers/`. The frame is square and crops rather than squashes.
 - **Three sections show the "still being finalized" window** rather than real
   content: Tracks, Hacker Guide and Sponsors. They share `tbd.svg`; see
   `POPUPS` in `popups/registry.ts` for what replacing one involves.
-- **The FAQ runs on placeholder questions.** The window and its five buttons
-  work; the wording is stubbed in `data/faq.ts` and is a straight swap.
-- **Three inert items** have no content and no window at all: Rules and Top
-  Secret on the desktop, plus Mail in the taskbar. They degrade honestly (see
+- **Rules 3 and 4 are proposals, not policy.** Rules 1, 2 and 5 came from the
+  team; the middle two were filled in so the window is not half empty, and are
+  flagged as such in `data/rules.ts`. Confirm or replace them.
+- **Top Secret is held back until nearer the event.** Its entry in
+  `DESKTOP_ICONS` is commented out and its artwork is still in
+  `public/icons/topSecret.svg`, so bringing it back is uncommenting one line —
+  plus an `UNAVAILABLE_LABELS` entry if it returns without content behind it.
+  Whatever it turns out to be still has to be designed and built.
+- **Mail** is the only item left with no content and no window at all. It
+  degrades honestly (see
   [Accessibility](#accessibility)). Power and Volume are OS furniture and are
   meant to stay inert.
 

@@ -4,6 +4,7 @@ import type { PopupContent } from '../data/popupContent';
 import ContentBlocks from './ContentBlocks';
 import { ORGANIZERS } from '../data/organizers';
 import { FAQ } from '../data/faq';
+import { RULES } from '../data/rules';
 import {
     CONTACT_EMAIL,
     EVENT_DATE_LONG,
@@ -141,6 +142,20 @@ const TextVersion = ({ onExit }: { onExit: () => void }) => {
                             </a>
                         </li>
                     </ul>
+                </section>
+
+                {/*
+                  * Rules, like the FAQ, keeps its wording in data rather than
+                  * artwork — the desktop hides four of the five behind buttons,
+                  * and this version shows them all at once.
+                  */}
+                <section aria-labelledby="textv-rules">
+                    <h2 id="textv-rules">Rules</h2>
+                    <ol>
+                        {RULES.map((rule) => (
+                            <li key={rule}>{rule}</li>
+                        ))}
+                    </ol>
                 </section>
 
                 {/*

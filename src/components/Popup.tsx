@@ -10,7 +10,7 @@ import type { Box, PopupDef } from '../popups/registry';
 import { useWindowDrag } from '../hooks/useWindowDrag';
 import { POPUP_CONTENT } from '../data/popupContent';
 import ContentBlocks from './ContentBlocks';
-import FaqPanel from './FaqPanel';
+import PickerPanel from './PickerPanel';
 import OrganizerCarousel from './OrganizerCarousel';
 import './Popup.css';
 
@@ -147,7 +147,7 @@ const Popup = ({ def, x, y, offset, z, mobile, boundsRef, onClose, onFocus, onMo
             {/* Only for artwork that is a template — see PopupCarousel. Rendered
                 before the title bar and buttons so those keep their precedence. */}
             {def.carousel ? <OrganizerCarousel geometry={def.carousel} /> : null}
-            {def.faq ? <FaqPanel geometry={def.faq} /> : null}
+            {def.picker ? <PickerPanel geometry={def.picker} /> : null}
 
             {/* Drag handle. Desktop only — omitted entirely on mobile so there is
                 nothing to grab. */}

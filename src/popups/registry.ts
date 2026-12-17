@@ -15,6 +15,9 @@
  *   close (X)            x 283.38 -> 298.36, y 8.59 -> 23.58
  */
 
+import { FAQ } from '../data/faq';
+import { RULES } from '../data/rules';
+
 export type Box = { left: number; top: number; width: number; height: number };
 
 export type PopupChrome = {
@@ -51,19 +54,39 @@ export type PopupCarousel = {
 };
 
 /**
- * Geometry for the FAQ window: a column of question buttons and the panel that
- * answers whichever one is picked.
+ * Geometry for a *picker* window: a column of buttons down the left and a panel
+ * on the right that fills with whichever one is chosen. Both the FAQ and the
+ * Rules windows are built this way.
  *
  * Unlike PopupCarousel's bands, the buttons here are *already drawn* — the
- * artwork paints "QUESTION 1" through "QUESTION 5" on them. So these boxes are
+ * artwork paints "QUESTION 1" or "Rule 1" on them. So these boxes are
  * transparent hit areas like the window furniture, not content overlays; only
- * `answer` carries anything visible.
+ * `panel` carries anything visible.
  */
-export type PopupFaq = {
+export type PickerEntry = {
+    /** Shown above the body, where an entry has a title of its own. */
+    heading?: string;
+    body: string;
+};
+
+export type PopupPicker = {
     /** One per painted button, top to bottom. */
-    questions: Box[];
+    buttons: Box[];
     /** The tan panel on the right. */
-    answer: Box;
+    panel: Box;
+    /** The word the artwork paints on each button, used in accessible names. */
+    label: string;
+    /**
+     * Head each panel with "<label> <n>:" instead of the entry's own heading.
+     * For a list whose items have no title of their own — the rules — this is
+     * what tells you which one you are reading now that the buttons carry no
+     * selected state.
+     */
+    numbered?: boolean;
+    /** Heading colour, since the panel is tan in every picker window. */
+    headingColor?: string;
+    /** What the buttons choose between, in button order. */
+    entries: PickerEntry[];
 };
 
 /** Measured from `settings.svg` (viewBox 309.75 x 156). */
@@ -249,15 +272,57 @@ export const FAQ_CHROME: PopupChrome = {
  * Painted faces, for reference: left 8.84, width 34.04, tops at 22.50, 35.40,
  * 47.47, 59.44 and 71.52.
  */
-export const FAQ_PANEL: PopupFaq = {
-    questions: [
+export const FAQ_PANEL: PopupPicker = {
+    buttons: [
         { left: 8.84, top: 21.3, width: 34.04, height: 10.14 },
         { left: 8.84, top: 34.2, width: 34.04, height: 10.24 },
         { left: 8.84, top: 46.27, width: 34.04, height: 10.24 },
         { left: 8.84, top: 58.24, width: 34.04, height: 10.14 },
         { left: 8.84, top: 70.32, width: 34.04, height: 10.14 },
     ],
-    answer: { left: 46.18, top: 20.95, width: 44.98, height: 69.87 },
+    panel: { left: 46.18, top: 20.95, width: 44.98, height: 69.87 },
+    label: 'Question',
+    entries: FAQ.map((entry) => ({ heading: entry.question, body: entry.answer })),
+};
+
+/**
+ * Measured from `rules.svg` (viewBox 255.75 x 241.5), the same way as the FAQ:
+ * the title bar off its path box so the strip covers the 3D border, everything
+ * else off a 4x raster of the artwork.
+ *
+ *   title bar (#ff7f07)  x 16.13 -> 254.82, y 1.96 -> 25.83
+ *   minimize             x 212.17 -> 227.15, y 5.93 -> 20.90
+ *   close (X)            x 230.69 -> 245.66, y 5.93 -> 20.90
+ */
+export const RULES_CHROME: PopupChrome = {
+    titleBar: { left: 6.31, width: 93.33, top: 0.81, height: 9.88 },
+    minimize: { left: 82.96, top: 2.46, width: 5.86, height: 6.2 },
+    close: { left: 90.2, top: 2.46, width: 5.85, height: 6.2 },
+};
+
+/**
+ * Painted button faces: left 10.85, width 33.14, tops at 22.57, 35.61, 47.72,
+ * 59.63 and 71.74, each about 7.8% tall. Grown 1.2% top and bottom for the
+ * same reason as FAQ_PANEL — 26 CSS px is too short to tap on a phone — which
+ * the 4-5% gaps between them absorb with room to spare.
+ */
+export const RULES_PANEL: PopupPicker = {
+    buttons: [
+        { left: 10.85, top: 21.37, width: 33.14, height: 10.16 },
+        { left: 10.85, top: 34.41, width: 33.14, height: 10.16 },
+        { left: 10.85, top: 46.52, width: 33.14, height: 10.16 },
+        { left: 10.85, top: 58.43, width: 33.14, height: 10.27 },
+        { left: 10.85, top: 70.54, width: 33.14, height: 10.27 },
+    ],
+    panel: { left: 48, top: 20.81, width: 43.79, height: 70.19 },
+    label: 'Rule',
+    numbered: true,
+    /* The title bar's orange (#ff7f07) only reaches 2.1:1 on this tan, and the
+       artwork's own button-shadow orange (#b25905) only 4.03:1 — both under
+       the 4.5:1 AA floor for text this size. Darkened until it clears it:
+       4.91:1, and still plainly the window's orange. */
+    headingColor: '#9e4e04',
+    entries: RULES.map((body) => ({ body })),
 };
 
 /**
@@ -278,8 +343,8 @@ export type PopupDef = {
     chrome?: PopupChrome;
     /** Set when the artwork is a template the app fills in — see PopupCarousel. */
     carousel?: PopupCarousel;
-    /** Set when the artwork is a question list the app answers — see PopupFaq. */
-    faq?: PopupFaq;
+    /** Set when the artwork is a button list the app fills in — see PopupPicker. */
+    picker?: PopupPicker;
     /** Desktop-only starting position; mobile always centres. */
     placement?: Placement;
     /** Opens itself this many ms after the scene mounts. */
@@ -328,7 +393,15 @@ export const POPUPS: Record<string, PopupDef> = {
         title: 'FAQs',
         aspect: 249 / 242.25,
         chrome: FAQ_CHROME,
-        faq: FAQ_PANEL,
+        picker: FAQ_PANEL,
+    },
+    rules: {
+        id: 'rules',
+        src: '/popups/rules.svg',
+        title: 'Rules',
+        aspect: 255.75 / 241.5,
+        chrome: RULES_CHROME,
+        picker: RULES_PANEL,
     },
     /*
      * Three windows, one picture. The artwork carries no title text, so the
