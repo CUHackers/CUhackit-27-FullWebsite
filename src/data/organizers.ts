@@ -39,4 +39,10 @@ export const ORGANIZERS: Organizer[] = [
     { name: 'Varun Sethi', title: 'Partnerships Lead', photo: '/organizers/varun-sethi.jpg' },
     { name: 'Mia Yancey', title: 'Design Lead', photo: '/organizers/mia-yancey.jpg' },
     { name: 'Rishi Patel', title: 'Finance Lead', photo: '/organizers/rishi-patel.jpg' },
+    /*
+     * Cropped from an Instagram screenshot rather than a shot from the photo
+     * session, so this one is 384px and softer than its neighbours. Replace it
+     * if a full-resolution portrait turns up.
+     */
+    { name: 'Maya Mack', title: 'Public Relations Lead', photo: '/organizers/maya-mack.jpg' },
 ];

@@ -144,15 +144,19 @@ export const SCHEDULE_CHROME: PopupChrome = {
 /**
  * Measured from `about.svg` (viewBox 271.5 x 243.75).
  *
- * Unlike the others, this file wraps its artwork in
- * `<g transform="matrix(1, 0, 0, 1, 31, 4)">`, so the raw path coordinates are
- * 31 units left and 4 up from where the shapes actually land. The numbers below
- * include that offset — verify against *rendered* geometry, not the path data,
- * or the overlays end up ~11% adrift.
+ * Unlike the others, this file wraps its artwork in a translating group —
+ * `matrix(1, 0, 0, 1, 36, 6)` in the current export, which SVGO rewrites to
+ * `translate(36 6)` — so the raw path coordinates sit well away from where the
+ * shapes actually land. Measure *rendered* geometry (getBBox on the live
+ * elements, or a pixel scan), never the path data, or the overlays end up ~11%
+ * adrift. The offset is not stable across exports: it was (31, 4) before the
+ * 20 December 2026 artwork, so do not assume the number above either — read it
+ * out of the file you are measuring.
  *
- *   title bar  x 0.87 -> 239.97, y 0.25 -> 24.16 (#ff519a)   + (31, 4)
- *   minimize   x 196.43 -> 211.43, y 4.76 -> 19.75           + (31, 4)
- *   close      x 214.98 -> 229.97, y 4.76 -> 19.75           + (31, 4)
+ * Percentages below are of the viewBox, as rendered:
+ *   title bar  left 11.74  width 88.06  top 1.75  height 9.81  (#ff519a)
+ *   minimize   left 83.77  top 3.59     5.51 x 6.14
+ *   close      left 90.60  top 3.59     5.51 x 6.14
  */
 export const ABOUT_CHROME: PopupChrome = {
     titleBar: { left: 11.74, width: 88.07, top: 1.75, height: 9.81 },

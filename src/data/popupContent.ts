@@ -68,13 +68,13 @@ export const POPUP_CONTENT: Record<string, PopupContent> = {
             {
                 kind: 'pairs',
                 items: [
-                    { term: 'From', detail: 'cuhackit team' },
+                    { term: 'From', detail: 'CUhackit team' },
                     { term: 'Subject', detail: 'welcome to CUhackit ’27!' },
                 ],
             },
             {
                 kind: 'paragraph',
-                text: 'Thanks for your interest in CUhackit ’27! Click the icons for more info about the event, and dont forget to register!',
+                text: 'Thanks for your interest in CUhackit ’27! Click the icons for more info about the event, and don’t forget to register!',
             },
             { kind: 'paragraph', text: '— The Team' },
         ],
@@ -85,20 +85,16 @@ export const POPUP_CONTENT: Record<string, PopupContent> = {
         blocks: [
             {
                 kind: 'paragraph',
-                text: "CUhackit ’27 is Clemson's flagship hackathon! Bringing together students, industry sponsors, and mentors, CUhackit is a weekend of building, learning, and pushing your ideas further than you thought possible. Whether you're a seasoned hacker or coming off your first event at Hello World, CUhackit ’27 is your chance to take on ambitious projects and see them through from idea to demo. Form a team, pick a challenge, and build something that tackles a real-world problem, with workshops and mentors there to support you every step of the way.",
+                text: "CUhackit ’27 is Clemson's flagship hackathon. It's a weekend where students, industry sponsors, and mentors come together to build and learn. Whether you're a seasoned hacker or fresh off your first event at Hello World, you can form a team, pick a challenge, and take an ambitious project from idea to demo. Workshops and mentors will support you along the way.",
             },
             {
                 kind: 'paragraph',
-                text: 'CUhackit also puts you face to face with the companies sponsoring the event. Connect with recruiters and engineers, compete in sponsor-specific challenges, and show off your work to people who are excited to see what students can create.',
-            },
-            {
-                kind: 'paragraph',
-                text: "And of course, no hackathon is complete without the essentials: enjoy free food throughout the event, grab some swag, and compete for bigger prizes. Whatever you're building, we can't wait to see it at CUhackit ’27!",
+                text: "You'll also get to meet recruiters and engineers from our sponsors, compete in sponsor-specific challenges, and show them your work. There'll be free food all weekend, plus swag and bigger prizes. We can't wait to see what you build!",
             },
             {
                 kind: 'image',
                 describedAs:
-                    'A group of students gathered around a laptop together at a previous hackathon.',
+                    'Four students gathered around a sticker-covered laptop at a table in a bright room.',
             },
         ],
     },

@@ -7,6 +7,7 @@ scrolls.
 
 The site was built for Hello World 2026 and repurposed for CUhackit ’27; some
 artwork still carries the old event's details. See
+[Review feedback](#review-feedback-20-december-2026) and
 [What still needs doing](#what-still-needs-doing).
 
 Stack: Vite 7, React 19, TypeScript 5.9, React Router 7, SVGO 4. No CSS
@@ -312,12 +313,12 @@ that by eye. Clipping only kicks in above ~1.37×.
 | Asset | Notes |
 | --- | --- |
 | `public/icons/*.svg` | Normalized viewBoxes (see recipe), then SVGO'd. All are referenced by `DESKTOP_ICONS` or a `TRAY_*` array except `topSecret.svg`, whose entry is commented out. |
-| `public/popups/*.svg` | SVGO'd. `about.svg` is **966KB** (126 dither paths plus an embedded JPEG) — 29% of `public/`'s 3.2MB and 5.9x the next largest file. `tbd.svg` is drawn by three popups at once. |
+| `public/popups/*.svg` | SVGO'd. `about.svg` is **732KB** (dither paths plus an embedded JPEG) — still the heaviest popup by a wide margin. `tbd.svg` is drawn by three popups at once. |
 | `public/organizers/*.jpg` | Carousel portraits — eight, 512x512, cropped square and centred on the face. The frame is 1:1 and crops rather than squashes, so square in means square out. |
 | `public/popups/faq.svg`, `rules.svg` | Both paint their five buttons' labels, so the real wording lives in `data/faq.ts` and `data/rules.ts`, not on the buttons. |
-| `public/wallpaper.webp` | 5054×3092, cropped from the designer's export to remove a cyan bar and white strip. Its field colour is exactly `--bg` (`#1c1a2f`), so letterboxing is invisible. Desktop `75% auto`, mobile `contain`. |
-| `public/favicon.png` | 128×128 crop of the wallpaper's logo mark. |
-| `public/og.png` | 1200×630 link-preview card, the wallpaper centre-cropped. Referenced by the `og:image` in `index.html`. |
+| `public/wallpaper.svg` | The logo mark on a **transparent** ground (456KB, 138 embedded PNGs; SVGO saves almost nothing because the payload is raster). `--bg` fills the surface, so there is no image/colour boundary at all. Two hand edits to the export, both of which a re-export undoes: its viewBox was re-origined to `-28.613 -12.15 321.75 331.5` so the ink sits at the centre, and its drop shadow was stripped with `scripts/dehaze-wallpaper.py`. Desktop `46% auto`, mobile `61vmin auto`. |
+| `public/favicon.png` | 128×128 crop of the logo mark, from the previous wallpaper raster. Same mark, so it still matches. |
+| `public/og.png` | 1200×630 link-preview card, centre-cropped from the previous wallpaper raster. Same mark. Referenced by the `og:image` in `index.html`. |
 
 **The `viewBox` is load-bearing.** Icon framing and every popup hit area are
 percentages of it. SVGO 4 no longer strips it by default, but re-check after any
@@ -387,6 +388,53 @@ browser pane. That environment has quirks that produce false failures:
   on PATH is `C:\Windows\System32\convert.exe`, the FAT→NTFS volume converter
   — never run it.
 
+## Review feedback, 20 December 2026
+
+Six points came back from a read-through of the live desktop. Five are fixed;
+the one still open is recorded with what was measured, because the numbers
+decide what the fix has to be.
+
+1. ~~The welcome email's "from" box lowercased CUhackit, and "don't" had no
+   apostrophe.~~ Fixed by a re-exported `welcome.svg` (20 December 2026). The
+   transcription in `data/popupContent.ts` was updated to match.
+2. ~~Maya Mack is missing from Meet the Organizers.~~ Added as the ninth and
+   last entry. Her portrait is cropped from an Instagram screenshot, so it is
+   384px and softer than the other eight; replace it if a full-resolution shot
+   turns up.
+3. **The Video/Photos link opens an empty folder.** Confirmed: the Box share
+   resolves to a folder named "CUhackit 2027" that reports "There are no items
+   in this folder." It is a *new* folder for this year, not last year's album,
+   so the label "Photos and Videos from CUhackit '27" is right - there is just
+   nothing in it until after the event. Both the Photos desktop icon and the
+   Video tray app point at it. Decide whether to leave it empty, seed it with
+   previous-event photos, or hide both items until there is something to show.
+4. ~~The schedule window's white text fails contrast.~~ Fixed by a re-exported
+   `schedule.svg` (20 December 2026). There is now no `#ffffff` anywhere in the
+   artwork - the day headings, event labels and footer are `#000000` on the
+   `#c0c0c0` window grey, **11.54:1**. Same agenda, same times, so the
+   transcription in `data/popupContent.ts` was already correct and unchanged.
+   Chrome re-measured before and after SVGO: identical to `SCHEDULE_CHROME`.
+
+5. ~~About's body text is too small.~~ Fixed by a re-exported `about.svg`
+   (20 December 2026). The copy was rewritten shorter - two paragraphs instead
+   of three, 709 characters of transcript against 1,102 - and both columns are
+   now set at the same size. Measured the same way as before: ink **7.7px ->
+   9.4px**, line pitch **10.3px -> 13.5px** on a 1024px viewport. Chrome
+   re-measured: identical to `ABOUT_CHROME`, so the overlays were untouched -
+   but the file's wrapping offset changed from `(31, 4)` to `(36, 6)`, which is
+   exactly the trap the comment on `ABOUT_CHROME` warns about. The
+   transcription and the photo's description in `data/popupContent.ts` were
+   rewritten to follow the new artwork.
+6. ~~The background changes colour partway across.~~ Fixed, though not by the
+   route the original diagnosis pointed at. The replacement wallpaper is the
+   logo mark on a **transparent** ground, so `--bg` now paints the whole surface
+   and there is no image/colour boundary left to show a seam - whatever the
+   display's gamut. (The original diagnosis stands as a record: the old
+   `wallpaper.webp` carried a 456-byte `ICCP` chunk while the CSS hex did not,
+   and its own margin matched `--bg` to within 4/255, so a colour-management
+   mismatch was the only candidate. It was never reproduced on an sRGB display,
+   and the fix sidesteps it rather than confirming it.)
+
 ## What still needs doing
 
 The site was built for Hello World 2026. The code has been repurposed for
@@ -441,7 +489,8 @@ CUhackit ’27, but some of it is waiting on content that doesn't exist yet.
   to ~21–26px wide by ~41–54px tall. Vertical growth is free; horizontal is not,
   since the artwork places the two buttons only a few px apart.
 - **No keyboard way to move icons**; dragging is pointer-only.
-- **Asset weight:** `about.svg` 966KB, `power.svg` 138KB. Re-exporting those
+- **Asset weight:** `wallpaper.svg` 456KB (196KB gzipped, against 84KB for the
+  webp it replaced), `about.svg` 732KB, `power.svg` 138KB. Re-exporting those
   with flat fills/patterns instead of per-pixel paths would cut them sharply.
 - The date in the taskbar is hard-coded text, not a clock.
 - **Dead code:** `.scrollable` and `isDragging` returned by `useWindowDrag`.

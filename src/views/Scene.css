@@ -8,16 +8,28 @@
 /* Wallpaper area. `min-height: 0` lets this shrink instead of pushing the
    taskbar off the locked viewport.
  *
- * The wallpaper is pre-cropped to 5054x3092 (the cyan bar and white bar are
- * gone from the file itself). The flat colour behind it is the image's own
- * field colour, so whichever axis goes unfilled blends invisibly. */
+ * The wallpaper is the logo mark on a TRANSPARENT ground, so `--bg` fills the
+ * whole surface and there is no image/colour boundary to show a seam. The
+ * previous wallpaper carried its own flat field, which had to be colour-matched
+ * to `--bg` by hand and still showed a faint edge on wide-gamut displays.
+ *
+ * 46% reproduces the old mark's on-screen size: the artwork's ink is 64.17% of
+ * its own viewBox width, and 0.4617 x 0.6417 = 0.2963 ~= the old 0.75 x 0.3937.
+ * The file's viewBox was re-origined so the ink sits at its centre - the
+ * designer's export has it up and left of centre - which is why `center` works
+ * here and why the viewBox has a negative origin.
+ *
+ * The file also had its drop shadow stripped out: the export puts a soft ramp
+ * behind the three solid blocks, which reads as a grey haze on this dark
+ * ground. See scripts/dehaze-wallpaper.py - RE-EXPORTING BRINGS IT BACK, and
+ * means redoing the ink measurement and the 46% above as well. */
 .desktop__surface {
   position: relative; /* containing block for popup windows */
   flex: 1;
   min-height: 0;
   overflow: hidden;
   padding: 24px;
-  background: var(--bg) url('/wallpaper.webp') center / 75% auto no-repeat;
+  background: var(--bg) url('/wallpaper.svg') center / 46% auto no-repeat;
 }
 
 /*
@@ -263,12 +275,14 @@
   --taskbar-h: 52px;
 }
 
-/* `contain` instead of a width percentage: on a narrow portrait viewport the
-   whole wallpaper stays visible and scales with the window rather than being
-   cropped to a sliver of its middle. */
+/* `vmin` rather than a percentage of the surface: the artwork is nearly square,
+   so a width percentage that looks right in portrait overflows the surface in
+   landscape and crops the mark. 61vmin holds the mark at ~147px on a 375px
+   phone - the size the old wallpaper's `contain` gave it - in both
+   orientations. */
 .desktop--mobile .desktop__surface {
   padding: 12px;
-  background-size: contain;
+  background-size: 61vmin auto;
 }
 
 /*
